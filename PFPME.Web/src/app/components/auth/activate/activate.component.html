@@ -1,0 +1,23 @@
+<div class="container d-flex align-items-center justify-content-center min-vh-100" style="margin-top: 15px; margin-bottom: 15px;">
+  <div class="card shadow p-4" style="max-width: 400px; width: 100%;">
+    <h2 class="text-center mb-4">Activation du compte</h2>
+
+    <!-- Loader -->
+    <div *ngIf="isLoading" class="d-flex justify-content-center">
+      <div class="spinner-border text-primary" role="status"></div>
+    </div>
+
+    <!-- Success message -->
+    <div *ngIf="!isLoading && message" class="alert alert-success text-center">
+      {{ message }}
+      <br />
+          <a routerLink="/auth/login" class="btn btn-outline-primary me-2">Se connecter</a>
+
+    </div>
+
+    <!-- Error message -->
+    <div *ngIf="!isLoading && error" class="alert alert-danger text-center">
+      {{ error }}
+    </div>
+  </div>
+</div>

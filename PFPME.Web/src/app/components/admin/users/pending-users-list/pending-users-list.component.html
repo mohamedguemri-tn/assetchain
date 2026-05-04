@@ -1,0 +1,75 @@
+<div class="relative min-h-[400px]">
+  <!-- Loader overlay -->
+  <div *ngIf="isLoading" class="absolute inset-0 bg-white/60 backdrop-blur-sm z-10 flex items-center justify-center rounded-xl">
+    <div class="h-10 w-10 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin"></div>
+  </div>
+
+  <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+    <h3 class="font-bold text-slate-800">Utilisateurs en attente de validation</h3>
+    <span class="badge badge-warning">{{ length }} Demandes</span>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="table-modern">
+      <thead>
+        <tr>
+          <th>Utilisateur</th>
+          <th>Date de Naissance</th>
+          <th>Rôle Demandé</th>
+          <th>Date d'Inscription</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of users" class="group cursor-pointer hover:bg-slate-50 transition-colors" (click)="selectUser(user)">
+          <td>
+            <div class="flex items-center gap-3">
+              <div class="h-10 w-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 font-bold border border-slate-200">
+                {{ user.firstName[0] }}{{ user.lastName[0] }}
+              </div>
+              <div class="flex flex-col">
+                <span class="font-bold text-slate-900">{{ user.firstName }} {{ user.lastName }}</span>
+                <span class="text-xs text-slate-500 font-medium">{{ user.email }}</span>
+              </div>
+            </div>
+          </td>
+          <td class="text-slate-600 font-medium">{{ user.birthday | date:'dd MMM yyyy' }}</td>
+          <td>
+            <span class="px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-bold uppercase tracking-wider">
+              {{ user.role?.replace('_', ' ') || 'N/A' }}
+            </span>
+          </td>
+          <td class="text-slate-500 text-sm">{{ user.dahCreation | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td class="text-right">
+            <button class="p-2 text-brand-600 hover:bg-brand-50 rounded-lg transition-all opacity-0 group-hover:opacity-100">
+              <i class="fas fa-chevron-right"></i>
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="users.length === 0 && !isLoading">
+          <td colspan="5" class="py-20 text-center">
+            <div class="flex flex-col items-center opacity-30">
+              <i class="fas fa-user-check text-5xl mb-4"></i>
+              <p class="text-lg font-bold">Tous les utilisateurs sont validés</p>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="p-4 border-t border-slate-100 bg-slate-50/50 rounded-b-xl">
+    <mat-paginator #paginator
+                   class="!bg-transparent"
+                   (page)="handlePageEvent($event)"
+                   [length]="length"
+                   [pageSize]="pageSize"
+                   [disabled]="disabled"
+                   [showFirstLastButtons]="showFirstLastButtons"
+                   [pageSizeOptions]="showPageSizeOptions ? pageSizeOptions : []"
+                   [hidePageSize]="hidePageSize"
+                   [pageIndex]="pageIndex"
+                   aria-label="Select page">
+    </mat-paginator>
+  </div>
+</div>

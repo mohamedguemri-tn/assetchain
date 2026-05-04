@@ -1,0 +1,126 @@
+<div class="position-relative">
+  <!-- Loader overlay -->
+  <div *ngIf="isLoading" class="overlay-loader">
+    <div class="spinner-border text-primary" role="status"></div>
+  </div>
+
+  <div class="container mt-5" *ngIf="!isLoading && user">
+    <h2 class="mb-4">Détails de l'utilisateur</h2>
+
+    <!-- Tab navigation -->
+    <ul class="nav nav-tabs mb-4" id="userTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="details-tab" data-bs-toggle="tab" data-bs-target="#details" type="button" role="tab" aria-controls="details" aria-selected="true">
+          Détails
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="justificatifs-tab" data-bs-toggle="tab" data-bs-target="#justificatifs" type="button" role="tab" aria-controls="justificatifs" aria-selected="false">
+          Justificatifs
+        </button>
+      </li>
+    </ul>
+
+    <!-- Tab content -->
+    <div class="tab-content" id="userTabsContent">
+      <!-- Details Tab -->
+      <div class="tab-pane fade show active" id="details" role="tabpanel" aria-labelledby="details-tab">
+        <table class="table table-bordered shadow-sm">
+          <tbody>
+            <tr><th>Nom d'utilisateur</th><td>{{ user.userName }}</td></tr>
+            <tr><th>Email</th><td>{{ user.email }}</td></tr>
+            <tr><th>Prénom</th><td>{{ user.firstName }}</td></tr>
+            <tr><th>Nom</th><td>{{ user.lastName }}</td></tr>
+            <tr><th>Date de naissance</th><td>{{ user.birthday | date: 'dd/MM/yyyy' }}</td></tr>
+            <tr><th>Rôle</th><td>{{ user.role }}</td></tr>
+            <tr><th>Date de création</th><td>{{ user.dahCreation | date: 'dd/MM/yyyy' }}</td></tr>
+          </tbody>
+        </table>
+
+        <div class="text-center mt-4 d-flex justify-content-center gap-3 flex-wrap">
+          <a routerLink="/admin/pending-users" class="btn btn-secondary px-4">
+            <i class="fas fa-arrow-left me-2"></i> Retour à la liste
+          </a>
+          <button class="btn btn-success px-4" (click)="approveUser()">
+            <i class="fas fa-check-circle me-2"></i> Approuver
+          </button>
+          <button class="btn btn-danger px-4" data-bs-toggle="modal" data-bs-target="#rejectionModal">
+            <i class="fas fa-times-circle me-2"></i> Refuser
+          </button>
+        </div>
+      </div>
+
+      <!-- Justificatifs Tab -->
+      <div class="tab-pane fade" id="justificatifs" role="tabpanel" aria-labelledby="justificatifs-tab">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h4 class="card-title mb-4">Documents justificatifs</h4>
+            <p *ngIf="justificatifs.length === 0" class="text-muted">
+              Aucun document justificatif n'est disponible pour cet utilisateur.
+            </p>
+            <ul class="list-group list-group-flush" *ngIf="justificatifs?.length">
+              <li class="list-group-item d-flex justify-content-between align-items-center" *ngFor="let doc of justificatifs">
+                <span class="fw-bold">{{ doc.documentType }}</span>
+                <div>
+                  <button (click)="openDocument(doc)" class="btn btn-sm btn-outline-primary me-2">
+                    <i class="fas fa-eye me-2"></i> Ouvrir
+                  </button>
+                  <button (click)="downloadDocument(doc)" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-download me-2"></i> Télécharger
+                  </button>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de rejet -->
+  <div class="modal fade" id="rejectionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div *ngIf="isLoading" class="overlay-loader">
+          <div class="spinner-border text-primary" role="status"></div>
+        </div>
+        <div class="modal-header">
+          <h5 class="modal-title">Refuser l'utilisateur</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body">
+          <p>Veuillez indiquer la raison du refus :</p>
+          <textarea class="form-control" [(ngModel)]="rejectionReason" rows="4" placeholder="Ex. : Informations manquantes, données invalides..."></textarea>
+        </div>
+        <div *ngIf="rejectionError" class="text-danger text-center mt-2">{{ errorMessage }}</div>
+        <div class="modal-footer justify-content-end">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+          <button type="button" class="btn btn-danger" [disabled]="!rejectionReason" (click)="confirmRejection()">Confirmer le refus</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de confirmation -->
+  <div class="modal fade" id="approvalModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Résultat de l'approbation</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+        </div>
+        <div class="modal-body text-center">
+          <div *ngIf="approvalSuccess" class="alert alert-success">
+            L'utilisateur a été approuvé avec succès !
+          </div>
+          <div *ngIf="approvalError" class="alert alert-danger">
+            Une erreur est survenue lors de l'approbation.
+          </div>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

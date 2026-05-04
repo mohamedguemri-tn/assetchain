@@ -1,0 +1,28 @@
+ // This file can be replaced during build by using the `fileReplacements` array.
+// `ng build --prod` replaces `environment.ts` with `environment.prod.ts`.
+// The list of file replacements can be found in `angular.json`.
+
+import { AssetTokenABI } from "../app/contracts/asset-token.abi";
+import { AssetTokenByteCode } from "../app/contracts/AssetTokenBytecode";
+
+export const environment = {
+    production: false,
+  postApiUrl: 'http://localhost:5202/api',
+  getApiUrl: 'http://localhost:5201/api',
+  deleteApiUrl: 'http://localhost:5203/api',
+  appVersion: '1.0.0',
+  appName: 'PFPME-FRONT',
+  contractAddress:'0x5FbDB2315678afecb367f032d93F642f64180aa3',  // Most recent deployment
+  contractAddress2: '0x5FbDB2315678afecb367f032d93F642f64180aa3', // Second contract
+  contractABI: AssetTokenABI,
+  contractBytecode: AssetTokenByteCode,
+  rpcUrl: 'http://localhost:8545'
+};
+/*
+ * For easier debugging in development mode, you can import the following file
+ * to ignore zone related error stack frames such as `zone.run`, `zoneDelegate.invokeTask`.
+ *
+ * This import should be commented out in production mode because it will have a negative impact
+ * on performance if an error is thrown.
+ */
+// import 'zone.js/dist/zone-error';  // Included with Angular CLI.

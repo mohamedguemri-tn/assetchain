@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8" />
+    <title>Gestion des Prêts</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body>
+    <div class="min-h-screen bg-gray-100 flex" [ngClass]="{ 'opacity-50': isLoading }">
+        <!-- Sidebar -->
+        <div id="sidebar" class="w-64 bg-white shadow-sm border-r border-gray-100">
+            <div class="p-6">
+                <h2 class="text-lg font-bold text-gray-900">Tableau de Bord PME</h2>
+                <nav class="mt-6 space-y-2">
+                    <a class="flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors" routerLink="/actifs">
+                        <i class="fas fa-chart-pie mr-3 text-gray-400"></i>
+                        Actifs
+                    </a>
+                    <a class="flex items-center px-4 py-2 bg-blue-50 text-blue-600 font-medium rounded-lg" routerLink="/prets">
+                        <i class="fas fa-hand-holding-usd mr-3 text-blue-500"></i>
+                        Prêts
+                    </a>
+                    <a class="flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors" routerLink="/transactions">
+                        <i class="fas fa-exchange-alt mr-3 text-gray-400"></i>
+                        Transactions
+                    </a>
+                </nav>
+            </div>
+        </div>
+        <!-- Main Content -->
+        <div class="flex-1 p-8">
+            <header class="bg-white rounded-lg border border-gray-200 shadow-sm px-6 py-6 mb-8">
+                <h1 class="text-2xl font-bold text-gray-900 mb-1">Gestion des Prêts</h1>
+                <p class="text-gray-600 mb-4">Vue d'ensemble des prêts et transactions</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4 mb-4">
+                    <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg shadow-lg p-4 text-white">
+                        <div class="flex items-center justify-between">
+                            <div class="w-3/4">
+                                <h3 class="text-lg font-medium opacity-80">Solde Wallet</h3>
+                                <p class="text-2xl font-bold mt-1 truncate" title="{{ walletBalance }}">
+                                    {{ walletBalance | number:'1.4-4' }} <span class="text-lg">ETH</span>
+                                </p>
+                            </div>
+                            <div class="bg-white bg-opacity-20 p-3 rounded-full flex-shrink-0">
+                                <i class="fas fa-wallet text-xl text-blue-400"></i>
+                            </div>
+                        </div>
+                        <div class="mt-2 text-xs font-medium bg-white bg-opacity-10 rounded-md py-1 px-2 inline-block">
+                            <i class="fas fa-users mr-1"></i> Personnel
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-lg shadow-lg p-4 text-white">
+                        <div class="flex items-center justify-between">
+                            <div class="w-3/4">
+                                <h3 class="text-lg font-medium opacity-80">Solde Contract</h3>
+                                <p class="text-2xl font-bold mt-1 truncate" title="{{ contractBalance | number:'1.4-4' }}">
+                                    {{ contractBalance | number:'1.4-4' }} <span class="text-lg">ETH</span>
+                                </p>
+                            </div>
+                            <div class="bg-white bg-opacity-20 p-3 rounded-full flex-shrink-0">
+                                <i class="fas fa-file-contract text-xl text-purple-400"></i>
+                            </div>
+                        </div>
+                        <div class="mt-2 text-xs font-medium bg-white bg-opacity-10 rounded-md py-1 px-2 inline-block">
+                            <i class="fas fa-code mr-1"></i> Smart Contract
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-green-500 to-green-600 rounded-lg shadow-lg p-4 text-white">
+                        <div class="flex items-center justify-between">
+                            <div class="w-3/4">
+                                <h3 class="text-lg font-medium opacity-80">Solde Token</h3>
+                                <p class="text-2xl font-bold mt-1 truncate" title="{{ tokenBalance }}">
+                                    {{ tokenBalance | formatNumber }} <span class="text-lg">AST</span>
+                                </p>
+                            </div>
+                            <div class="bg-white bg-opacity-20 p-3 rounded-full flex-shrink-0">
+                                <i class="fas fa-coins text-xl text-green-400"></i>
+                            </div>
+                        </div>
+                        <div class="mt-2 text-xs font-medium bg-white bg-opacity-10 rounded-md py-1 px-2 inline-block">
+                            <i class="fas fa-chart-pie mr-1"></i> Assets Token
+                        </div>
+                    </div>
+                </div>
+
+                <div *ngIf="isLoading" class="text-yellow-500 mt-4">Chargement en cours...</div>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white border border-gray-100 rounded-xl shadow-md p-6 hover:shadow-lg transition duration-200">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm text-gray-500 uppercase font-semibold">Prêts Actifs</h3>
+                        <i class="fas fa-money-bill-wave text-blue-500 text-xl"></i>
+                    </div>
+                    <p class="text-3xl font-bold text-gray-800 mt-3">{{ activeLoansCount }}</p>
+                </div>
+                <div class="bg-white border border-gray-100 rounded-xl shadow-md p-6 hover:shadow-lg transition duration-200">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm text-gray-500 uppercase font-semibold">Montant Total</h3>
+                        <i class="fas fa-chart-line text-green-500 text-xl"></i>
+                    </div>
+                    <p class="text-3xl font-bold text-gray-800 mt-3">{{ getMontantTotal() }} $</p>
+                </div>
+                <div class="bg-white border border-gray-100 rounded-xl shadow-md p-6 hover:shadow-lg transition duration-200">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm text-gray-500 uppercase font-semibold">En Attente</h3>
+                        <i class="fas fa-clock text-yellow-500 text-xl"></i>
+                    </div>
+                    <p class="text-3xl font-bold text-gray-800 mt-3">{{ getPretEnAttente() }}</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-semibold text-gray-900">Liste des Prêts</h2>
+                        <button class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
+                                (click)="openPretForm()"
+                                [disabled]="isLoading">
+                            <i class="fas fa-plus mr-2"></i>Nouveau Prêt
+                        </button>
+                    </div>
+                    <div class="mb-4">
+                        <input type="text"
+                               [formControl]="searchControl"
+                               (input)="filterPrets()"
+                               placeholder="Rechercher un prêt..."
+                               class="w-full p-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500" />
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Montant</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Durée</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actif</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statut</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <tr *ngFor="let pret of filteredPrets">
+                                    <td class="px-6 py-4 whitespace-nowrap">{{ pret.id }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">{{ pret.montant || 0 }} $</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">{{ getLoanDetails(pret).duree }} mois</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">{{ pret.dahTransaction | date:'dd/MM/yyyy' }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">{{ pret.actifNavigation?.nom || 'N/A' }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span [class]="getStatusClass(pret.typeTransaction)">
+                                            {{ getStatusLabel(pret.typeTransaction) }}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap flex items-center space-x-2">
+
+                                        <!-- Bouton Withdraw - visible seulement pour PRET_ACTIF non retiré -->
+                                        <button class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-md hover:bg-yellow-200 transition"
+                                                (click)="withdrawFunds(pret)"
+                                                [disabled]="isLoading || !isWithdrawable(pret)"
+                                                title="Retirer les fonds du prêt"
+                                                *ngIf="pret.typeTransaction === 'PRET_ACTIF' && !getLoanDetails(pret).isWithdrawn && (getLoanDetails(pret).repaidAmount || 0) === 0">
+                                            <i class="fas fa-money-bill-wave mr-1"></i> Retirer les Fonds
+                                        </button>
+                                        <button class="bg-green-100 text-green-700 px-3 py-1 rounded-md hover:bg-green-200 transition"
+                                                (click)="showRepaymentModa = true; selectedPret = pret"
+                                                [disabled]="isLoading || pret.typeTransaction !== 'PRET_ACTIF' || !getLoanDetails(pret).isWithdrawn || getRemainingAmount(pret) <= 0"
+                                                title="Rembourser le prêt"
+                                                *ngIf="pret.typeTransaction === 'PRET_ACTIF' && getLoanDetails(pret).isWithdrawn && getRemainingAmount(pret) > 0">
+                                            <i class="fas fa-coins mr-1"></i> Rembourser le Prêt
+                                        </button>
+                                        
+                                     
+                                        <button class="bg-purple-100 text-purple-700 px-3 py-1 rounded-md hover:bg-purple-200 transition"
+                                                (click)="showRepaymentHistory(pret)"
+                                                title="Voir l'historique des remboursements"
+                                                *ngIf="pret.typeTransaction === 'PRET_ACTIF'|| pret.typeTransaction == 'PRET_REMBOURSE'">
+                                            <i class="fas fa-history mr-1"></i> Historique
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div *ngIf="showLoanRequestModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+                <div class="bg-white p-6 rounded-lg shadow-lg w-1/2">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold text-gray-800">{{ loanForm.value.id ? 'Modifier' : 'Ajouter' }} un Prêt</h2>
+                        <button (click)="showLoanRequestModal = false" class="text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <form [formGroup]="loanForm">
+                        <div class="mb-4">
+                            <label for="amount" class="block text-sm font-medium text-gray-700">Montant ($)</label>
+                            <input type="number"
+                                   formControlName="amount"
+                                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" />
+                            <div *ngIf="loanForm.get('amount')?.invalid && loanForm.get('amount')?.touched" class="text-red-500 text-xs mt-1">
+                                Montant requis (minimum 1$)
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="duration" class="block text-sm font-medium text-gray-700">Durée (mois)</label>
+                            <input type="number"
+                                   formControlName="duration"
+                                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" />
+                            <div *ngIf="loanForm.get('duration')?.invalid && loanForm.get('duration')?.touched" class="text-red-500 text-xs mt-1">
+                                Durée requise (1-36 mois)
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="collateral" class="block text-sm font-medium text-gray-700">Actif Tokenisé (Garantie)</label>
+                            <select formControlName="collateral"
+                                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
+                                <option value="">Sélectionner un actif</option>
+                                <option *ngFor="let actif of tokenizedAssets" [value]="actif.id">
+                                    {{ actif.nom }} ({{ actif.valUnitaire | currency:'USD' }})
+                                </option>
+                            </select>
+                            <div *ngIf="loanForm.get('collateral')?.invalid && loanForm.get('collateral')?.touched" class="text-red-500 text-xs mt-1">
+                                Sélectionnez un actif
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="interestRate" class="block text-sm font-medium text-gray-700">Taux d'intérêt (%)</label>
+                            <input type="number"
+                                   formControlName="interestRate"
+                                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" />
+                            <div *ngIf="loanForm.get('interestRate')?.invalid && loanForm.get('interestRate')?.touched" class="text-red-500 text-xs mt-1">
+                                Taux invalide (0.1-20%)
+                            </div>
+                        </div>
+                        <button type="submit"
+                                class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
+                                (click)="requestLoan()"
+                                [disabled]="isLoading">
+                            {{ loanForm.value.id ? 'Modifier' : 'Ajouter' }}
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div *ngIf="showRepaymentModa && selectedPret" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+                <div class="bg-white p-6 rounded-lg shadow-lg w-1/2">
+                    <h2 class="text-xl font-bold text-gray-800">Rembourser le Prêt</h2>
+                    <p><strong>ID:</strong> {{ selectedPret?.id }}</p>
+                    <p><strong>Montant Initial:</strong> {{ selectedPret?.montant }} $</p>
+                    <p><strong>Restant:</strong> {{ getRemainingAmount(selectedPret) }} $</p>
+                    <form [formGroup]="repaymentForm">
+                        <div class="mb-4">
+                            <label for="repaymentAmount" class="block text-sm font-medium text-gray-700">Montant à rembourser ($)</label>
+                            <input type="number"
+                                   formControlName="amount"
+                                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                                   [max]="getRemainingAmount(selectedPret)" />
+                        </div>
+                        <div class="flex space-x-2">
+                            <button class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition"
+                                    (click)="processRepayment()"
+                                    [disabled]="isLoading">
+                                Confirmer le Remboursement
+                            </button>
+                            <button class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition"
+                                    (click)="showRepaymentModa = false"
+                                    [disabled]="isLoading">
+                                Annuler
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div *ngIf="showHistoryModal && selectedPret" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+                <div class="bg-white p-6 rounded-lg shadow-lg w-1/2">
+                    <h2 class="text-xl font-bold text-gray-800">Historique des Remboursements</h2>
+                    <p><strong>Prêt ID:</strong> {{ selectedPret?.id }}</p>
+                    <div class="overflow-x-auto mt-4">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Montant</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <tr *ngFor="let repayment of repaymentHistory; let i = index">
+                                    <td class="px-6 py-4 whitespace-nowrap">{{ i + 1 }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">{{ repayment.amount }} $</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">{{ repayment.date | date:'dd/MM/yyyy' }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <button class="text-blue-600 hover:text-blue-800" disabled>
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr *ngIf="repaymentHistory.length === 0">
+                                    <td colspan="4" class="px-6 py-4 text-center text-gray-500">Aucun remboursement effectué</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <button class="mt-4 bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition"
+                            (click)="showHistoryModal = false"
+                            [disabled]="isLoading">
+                        Fermer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

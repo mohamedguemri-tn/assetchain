@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8" />
+    <title>Gestion des Types de Propriétaires</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet" />
+    <style>
+
+    </style>
+</head>
+
+<body>
+
+    <div class="type-actif-container">
+        <h2>Gestion des Types d'Actifs</h2>
+
+        <!-- Bouton flottant pour ajouter un nouveau type d'actif -->
+        <button class="btn-add-floating" (click)="showAddForm()">
+            <span>+</span>
+        </button>
+
+        <!-- Section Tableau -->
+        <div class="table-section">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <!-- Colonne Code avec filtre -->
+                        <th>
+                            Code
+                            <input [(ngModel)]="searchCode"  (input)="applyFilter()" />
+                        </th>
+
+                        <!-- Colonne Libellé avec filtre -->
+                        <th>
+                            Libellé
+                            <input [(ngModel)]="searchLibelle"  (input)="applyFilter()" />
+                        </th>
+
+                        <!-- Colonne Description avec filtre -->
+                        <th>
+                            Description
+                            <input [(ngModel)]="searchDescription"  (input)="applyFilter()" />
+                        </th>
+
+                        <!-- Colonne Objet Group (sans filtre dans cet exemple) -->
+                        <th>Objet Group</th>
+
+                        <!-- Colonne Actions (sans filtre) -->
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let typeActif of pagedTypeActifs">
+                        <td>{{ typeActif.code }}</td>
+                        <td>{{ typeActif.libelle }}</td>
+                        <td>{{ typeActif.description || 'Aucune description' }}</td>
+                        <td>{{ typeActif.objetGroupNavigation.code || 'N/A' }}</td>
+                        <td class="type-actif-actions">
+                            <button class="edit" (click)="editTypeActif(typeActif)">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="delete" (click)="deleteTypeActif(typeActif.id, $event)">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                <button (click)="previousPage()" [disabled]="currentPage === 1">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <span>Page {{ currentPage }} sur {{ totalPages }}</span>
+                <button (click)="nextPage()" [disabled]="currentPage === totalPages">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Section Formulaire -->
+        <div class="form-section" *ngIf="showForm">
+            <div class="edit-container">
+                <div class="edit-header">
+                    <h3>{{ isEditing ? 'Modifier le Type d\'Actif' : 'Ajouter un Type d\'Actif' }}</h3>
+                    <button class="btn-cancel" (click)="cancelEdit()">×</button>
+                </div>
+                <form [formGroup]="typeActifForm" (ngSubmit)="onSubmit()" class="edit-form">
+                    <!-- Champ Code -->
+                    <div class="form-group">
+                        <label for="code">Code</label>
+                        <input id="code" formControlName="code"  />
+                        <div *ngIf="typeActifForm.get('code')?.invalid && typeActifForm.get('code')?.touched" class="error-message">
+                            <small *ngIf="typeActifForm.get('code')?.errors?.['required']">Le code est obligatoire.</small>
+                        </div>
+                    </div>
+
+                    <!-- Champ Libellé -->
+                    <div class="form-group">
+                        <label for="libelle">Libellé</label>
+                        <input id="libelle" formControlName="libelle"/>
+                        <div *ngIf="typeActifForm.get('libelle')?.invalid && typeActifForm.get('libelle')?.touched" class="error-message">
+                            <small *ngIf="typeActifForm.get('libelle')?.errors?.['required']">Le libellé est obligatoire.</small>
+                        </div>
+                    </div>
+
+                    <!-- Champ Objet Group -->
+                    <div class="form-group">
+                        <label for="objetGroup">Objet Group</label>
+                        <select id="objetGroup" formControlName="objetGroup">
+                            <option *ngFor="let statut of statuts" [value]="statut.code">
+                                {{ statut.code }} - {{ statut.libelle }}
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- Champ Description (Optionnel) -->
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" formControlName="description" ></textarea>
+                    </div>
+
+                    <!-- Bouton de soumission -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn-save" [disabled]="typeActifForm.invalid">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

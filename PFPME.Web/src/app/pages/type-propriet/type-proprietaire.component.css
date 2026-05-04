@@ -1,0 +1,290 @@
+.type-proprietaire-container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  min-height: 80vh;
+}
+
+  /* Style pour le titre */
+  .type-proprietaire-container h2 {
+    margin-top: 0; /* Supprime la marge par défaut */
+    margin-bottom: 20px; /* Ajoute une marge en bas */
+    font-size: 1.8em; /* Taille du titre */
+  }
+.btn-add-floating {
+  position: absolute;
+  top: 120px; 
+  right: 20px;
+  background-color: #28a745;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  font-size: 24px;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+.table-section {
+  margin-top: 20px;
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+  .data-table th, .data-table td {
+    padding: 10px;
+    border: 1px solid #ddd;
+    text-align: left;
+  }
+
+  .data-table th {
+    background-color: #f4f4f4;
+  }
+
+.type-proprietaire-actions button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  margin: 0 5px;
+}
+
+  .type-proprietaire-actions button.edit {
+    color: #007bff;
+  }
+
+  .type-proprietaire-actions button.delete {
+    color: #dc3545;
+  }
+
+.pagination {
+  margin-top: 20px;
+  text-align: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+  .pagination button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 10px;
+    margin: 0 5px;
+    cursor: pointer;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+    .pagination button:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+
+  .pagination span {
+    margin: 0 10px;
+    font-size: 1em;
+  }
+
+.form-section {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  padding: 20px; /* Réduire le padding pour gagner de l'espace */
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+  z-index: 1000;
+  width: 90%;
+  max-width: 500px;
+  resize: both; /* Permet de redimensionner le formulaire */
+  overflow: auto; /* Assure que le contenu reste visible lors du redimensionnement */
+}
+.checkbox-group label {
+  margin: 0; /* Supprime la marge par défaut */
+ 
+}
+/* Style pour la case à cocher et son label */
+.checkbox-group {
+  display: flex;
+  align-items: center; /* Alignement vertical */
+}
+/* Style pour l'en-tête du formulaire */
+.edit-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+  .edit-header h3 {
+    margin: 0;
+    font-size: 1.5em;
+  }
+
+.btn-cancel {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #666;
+}
+
+  .btn-cancel:hover {
+    color: #000;
+  }
+
+.edit-form .form-group {
+  margin-bottom: 20px;
+}
+
+  .edit-form .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+  }
+
+  .edit-form .form-group input,
+  .edit-form .form-group textarea {
+    width: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 1em;
+  }
+  .edit-form .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    font-size: 0.9em; /* Taille réduite des labels */
+  }
+    .edit-form .form-group input:focus,
+    .edit-form .form-group textarea:focus {
+      border-color: #007bff;
+      outline: none;
+    }
+
+.error-message {
+  color: #dc3545;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+/* Style pour les actions du formulaire */
+.form-actions {
+  text-align: right;
+  margin-top: 20px;
+}
+
+
+.btn-save {
+  background-color: #28a745;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+  border-radius: 5px;
+  font-size: 1em;
+}
+
+  .btn-save:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+  }
+
+
+
+
+
+.form-section {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  padding: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+  z-index: 1000;
+  width: 90%;
+  max-width: 450px;
+ 
+  overflow: auto; /* Assure que le contenu reste visible lors du redimensionnement */
+  max-height: 80vh; /* Limite la hauteur du formulaire */
+}
+
+.edit-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px; /* Réduire la marge en bas */
+}
+
+  .edit-header h3 {
+    margin: 0; /* Supprimer la marge par défaut */
+    font-size: 1.4em; /* Réduire légèrement la taille du titre */
+  }
+
+/* Style pour les traits de séparation */
+.form-divider {
+  border: 0;
+  height: 1px;
+  background: #ddd; /* Couleur du trait */
+  margin: 15px 0; /* Espacement autour du trait */
+}
+
+.edit-form {
+  margin-top: 10px; /* Réduire l'espace entre le titre et le formulaire */
+}
+
+  .edit-form .form-group label {
+    display: block;
+    margin-bottom: 5px; /* Réduire la marge en bas */
+    font-weight: bold;
+    font-size: 0.9em; /* Taille réduite des labels */
+  }
+
+  .edit-form .form-group input,
+  .edit-form .form-group textarea {
+    width: 100%;
+    padding: 6px; /* Réduire le padding */
+    box-sizing: border-box;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 0.9em; /* Réduire la taille de la police */
+    height: 32px; /* Réduire la hauteur des inputs */
+  }
+
+  .edit-form .form-group textarea {
+    height: 60px; /* Réduire la hauteur du textarea */
+    resize: vertical; /* Permet de redimensionner verticalement */
+  }
+
+.form-actions {
+  text-align: right;
+  margin-top: 15px; /* Réduire la marge en haut */
+}
+
+.btn-save {
+  background-color: #28a745;
+  color: white;
+  border: none;
+  padding: 8px 16px; /* Réduire le padding */
+  cursor: pointer;
+  border-radius: 5px;
+  font-size: 0.9em; /* Réduire la taille de la police */
+}
+
+  .btn-save:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+  }

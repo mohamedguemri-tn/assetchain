@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8" />
+    <title>Gestion des Secteurs d'Activité</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet" />
+</head>
+<body>
+    <div class="secteur-activt-container">
+        <h2>Gestion des Secteurs d'Activité</h2>
+
+        <!-- Bouton flottant pour ajouter un nouveau secteur -->
+        <button class="btn-add-floating" (click)="showAddForm()">
+            <span>+</span>
+        </button>
+
+        <!-- Section Tableau -->
+        <div class="table-section">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <!-- En-têtes avec champs de recherche -->
+                        <th>
+                            Code
+                            <input type="text" [(ngModel)]="searchCode" (input)="applyFilter()" />
+                        </th>
+                        <th>
+                            Libellé
+                            <input type="text" [(ngModel)]="searchLibelle" (input)="applyFilter()" />
+                        </th>
+                        <th>
+                            Description
+                            <input type="text" [(ngModel)]="searchDescription" (input)="applyFilter()" />
+                        </th>
+                        <th>
+                            Statut
+                            <select [(ngModel)]="searchStatut" (change)="applyFilter()">
+                                <option value="">Tous</option>
+                                <option *ngFor="let statut of statuts" [value]="statut.code">
+                                    {{ statut.libelle }}
+                                </option>
+                            </select>
+                        </th>
+                        <th>
+                            Date Création
+                            <input type="date" [(ngModel)]="searchDateCreation" (input)="applyFilter()" />
+                        </th>
+                        <th>
+                            Utilisateur
+                            <input type="text" [(ngModel)]="searchUtilisateur" (input)="applyFilter()" />
+                        </th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let secteur of pagedSecteurs">
+                        <td>{{ secteur.code }}</td>
+                        <td>{{ secteur.libelle }}</td>
+                        <td>{{ secteur.description || '-' }}</td>
+                        <td>{{ getStatutLibelle(secteur.statut) }}</td>
+                        <td>{{ secteur.dahCreation | date:'dd/MM/yyyy' }}</td>
+                        <td>{{ secteur.utilsCreation }}</td>
+                        <td class="secteur-activt-actions">
+                            <button class="edit" (click)="editSecteur(secteur)">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="delete" (click)="deleteSecteur(secteur.id!, $event)">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    <tr *ngIf="pagedSecteurs.length === 0">
+                        <td colspan="7" class="text-center">Aucun secteur trouvé</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                <button (click)="previousPage()" [disabled]="currentPage === 1">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <span>Page {{ currentPage }} sur {{ totalPages }}</span>
+                <button (click)="nextPage()" [disabled]="currentPage === totalPages">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Section Formulaire -->
+        <div class="form-section" *ngIf="showForm">
+            <div class="edit-container">
+                <div class="edit-header">
+                    <h3>{{ isEditing ? 'Modifier le Secteur' : 'Ajouter un Secteur' }}</h3>
+                    <button class="btn-cancel" (click)="cancelEdit()">×</button>
+                </div>
+                <form [formGroup]="secteurForm" (ngSubmit)="onSubmit()" class="edit-form">
+                    <!-- Champ Code -->
+                    <div class="form-group">
+                        <label for="code">Code</label>
+                        <input id="code" formControlName="code" placeholder="Entrez le code" />
+                        <div *ngIf="secteurForm.get('code')?.invalid && secteurForm.get('code')?.touched" class="error-message">
+                            <small *ngIf="secteurForm.get('code')?.errors?.['required']">Le code est obligatoire.</small>
+                            <small *ngIf="secteurForm.get('code')?.errors?.['minlength']">Le code doit contenir au moins 3 caractères.</small>
+                            <small *ngIf="secteurForm.get('code')?.errors?.['maxlength']">Le code ne doit pas dépasser 5 caractères.</small>
+                        </div>
+                    </div>
+
+                    <!-- Champ Libellé -->
+                    <div class="form-group">
+                        <label for="libelle">Libellé</label>
+                        <input id="libelle" formControlName="libelle" placeholder="Entrez le libellé" />
+                        <div *ngIf="secteurForm.get('libelle')?.invalid && secteurForm.get('libelle')?.touched" class="error-message">
+                            <small *ngIf="secteurForm.get('libelle')?.errors?.['required']">Le libellé est obligatoire.</small>
+                        </div>
+                    </div>
+
+                    <!-- Champ Description -->
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" formControlName="description" placeholder="Entrez la description"></textarea>
+                    </div>
+
+                    <!-- Champ Statut -->
+                    <div class="form-group">
+                        <label for="statut">Statut</label>
+                        <select id="statut" formControlName="statut">
+                            <option *ngFor="let statut of statuts" [value]="statut.code">
+                                {{ statut.libelle }}
+                            </option>
+                        </select>
+                        <div *ngIf="secteurForm.get('statut')?.invalid && secteurForm.get('statut')?.touched" class="error-message">
+                            <small *ngIf="secteurForm.get('statut')?.errors?.['required']">Le statut est obligatoire.</small>
+                        </div>
+                    </div>
+
+                    <!-- Bouton de soumission -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn-save" [disabled]="secteurForm.invalid">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

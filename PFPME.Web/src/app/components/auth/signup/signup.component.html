@@ -1,0 +1,587 @@
+<div class="container d-flex align-items-center justify-content-center min-vh-100" style="margin-top: 15px; margin-bottom: 15px;">
+<div
+  class="shadow p-4 transition-width"
+  [ngClass]="{
+    'wide-card': (selectedTypeProprit?.institution === true) && signupForm.get('isProprietaire')?.value !== 'false'
+  }"
+  [ngStyle]="{
+    'max-width':
+      (selectedTypeProprit?.institution === true) && signupForm.get('isProprietaire')?.value !== 'false'
+        ? '900px'
+        : '400px',
+    'width': '100%'
+  }"
+>
+
+    <h2 class="text-center mb-4">Créer un compte</h2>
+
+    <div *ngIf="isLoading" class="overlay-loader">
+      <div class="spinner-border text-primary" role="status"></div>
+    </div>
+
+    <!-- Server Errors -->
+    <div *ngIf="serverErrors.length > 0" class="alert alert-danger">
+      <ul class="mb-0">
+        <li *ngFor="let err of serverErrors">{{ err }}</li>
+      </ul>
+    </div>
+
+    <!-- Step 5: Confirmation -->
+    <div *ngIf="step === 5" class="text-center p-4">
+      <h4>{{ result }}</h4>
+      <a routerLink="/auth/login" class="btn btn-outline-primary mt-3">Retour à la connexion</a>
+    </div>
+
+    <!-- Form for steps 1 to 4 -->
+    <form *ngIf="step < 5" [formGroup]="signupForm" (ngSubmit)="onSubmit()" novalidate>
+
+      <!-- Step 1 -->
+      <ng-container *ngIf="step === 1">
+<div class="mb-3 position-relative">
+  <label for="email" class="form-label">Adresse e-mail</label>
+  <div class="input-group">
+    <input 
+      [readonly]="isLoading" 
+      type="email" 
+      id="email" 
+      class="form-control pe-5" 
+      formControlName="email"
+    />
+
+    <!-- Spinner or result icon -->
+    <span class="position-absolute top-50 end-0 translate-middle-y me-3" *ngIf="emailStatus !== null">
+      <ng-container [ngSwitch]="emailStatus">
+        <span *ngSwitchCase="'loading'" class="spinner-border spinner-border-sm text-secondary" role="status"></span>
+        <i *ngSwitchCase="'valid'" class="fas fa-check text-success"></i>
+        <i *ngSwitchCase="'invalid'" class="fas fa-times text-danger"></i>
+      </ng-container>
+    </span>
+  </div>
+    <div class="text-danger small mt-1" *ngIf="emailStatus === 'invalid'">
+      Adresse e-mail deja utilisée.
+    </div>
+  <div class="text-danger small" *ngIf="signupForm.get('email')?.invalid && signupForm.get('email')?.touched">
+    Email invalide.
+  </div>
+</div>
+
+
+        <!-- Password -->
+        <div class="mb-3">
+          <label for="password" class="form-label">Mot de passe</label>
+          <div class="input-group">
+            <input [readonly]="isLoading"
+              [type]="showPassword ? 'text' : 'password'"
+              id="password"
+              class="form-control"
+              formControlName="password"
+            />
+            <span class="input-group-text no-outline" (click)="togglePasswordVisibility()" style="cursor: pointer;">
+              <i [class]="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+            </span>
+          </div>
+          <div class="text-danger small" *ngIf="signupForm.get('password')?.invalid && signupForm.get('password')?.touched">
+            Mot de passe requis (min 6 caractères).
+          </div>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="mb-3">
+          <label for="confirmpassword" class="form-label">Confirmer mot de passe</label>
+          <div class="input-group">
+            <input [readonly]="isLoading"
+              [type]="showConfirmPassword ? 'text' : 'password'"
+              id="confirmpassword"
+              class="form-control"
+              formControlName="confirmpassword"
+            />
+            <span class="input-group-text no-outline" (click)="toggleConfirmPasswordVisibility()" style="cursor: pointer;">
+              <i [class]="showConfirmPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+            </span>
+          </div>
+          <div class="text-danger small" *ngIf="signupForm.errors?.['passwordMismatch'] && signupForm.get('confirmpassword')?.touched">
+            Les mots de passe ne correspondent pas.
+          </div>
+        </div>
+
+        <button 
+          type="button" 
+          class="btn btn-primary w-100" 
+          (click)="checkEmailAvailability()" 
+          [disabled]="
+            signupForm.get('password')?.invalid || 
+            signupForm.get('confirmpassword')?.invalid || 
+            signupForm.get('email')?.invalid || 
+            signupForm.errors?.['passwordMismatch']
+          ">
+          Suivant
+        </button>
+      </ng-container>
+
+      <!-- Step 2 -->
+      <ng-container *ngIf="step === 2">
+        <div class="mb-3">
+          <label for="firstName" class="form-label">Prénom</label>
+          <input [readonly]="isLoading" type="text" id="firstName" class="form-control" formControlName="firstName" />
+          <div class="text-danger small" *ngIf="signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched">
+            Prénom requis.
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="lastName" class="form-label">Nom</label>
+          <input [readonly]="isLoading" type="text" id="lastName" class="form-control" formControlName="lastName" />
+          <div class="text-danger small" *ngIf="signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched">
+            Nom requis.
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="birthday" class="form-label">Date de naissance</label>
+          <input [readonly]="isLoading" type="date" id="birthday" class="form-control" formControlName="birthday" />
+          <div class="text-danger small" *ngIf="signupForm.get('birthday')?.invalid && signupForm.get('birthday')?.touched">
+            Date de naissance invalide.
+          </div>
+          <div  class="text-danger small mt-1" *ngIf="signupForm.errors?.['minAge']">
+  Vous devez avoir au moins 18 ans.
+</div>
+        </div>
+
+        <div class="mb-3">
+          <label for="phoneNumber" class="form-label">Numéro de téléphone</label>
+
+
+            <div class="input-group">
+    <input 
+      [readonly]="isLoading" 
+      type="tel" 
+      id="phoneNumber" 
+      class="form-control pe-5" 
+      formControlName="phoneNumber"
+    />
+
+    <!-- Spinner or result icon -->
+    <span class="position-absolute top-50 end-0 translate-middle-y me-3" *ngIf="phoneStatus !== null">
+      <ng-container [ngSwitch]="phoneStatus">
+        <span *ngSwitchCase="'loading'" class="spinner-border spinner-border-sm text-secondary" role="status"></span>
+        <i *ngSwitchCase="'valid'" class="fas fa-check text-success"></i>
+        <i *ngSwitchCase="'invalid'" class="fas fa-times text-danger"></i>
+      </ng-container>
+    </span>
+
+    
+  </div>
+          <div class="text-danger small" *ngIf="signupForm.get('phoneNumber')?.invalid && signupForm.get('phoneNumber')?.touched">
+            Numéro de téléphone invalide.
+          </div>
+        </div>
+
+        <div class="d-flex">
+          <button type="button" class="btn btn-secondary me-2 w-100" (click)="back()">Revenir</button>
+          <button type="button" class="btn btn-primary w-100"           (click)="checkPhoneAvailability()" 
+            [disabled]="signupForm.get('firstName')?.invalid || signupForm.get('lastName')?.invalid || signupForm.get('birthday')?.invalid || signupForm.get('phoneNumber')?.invalid || signupForm.errors?.['minAge']">Suivant</button>
+        </div>
+      </ng-container>
+
+      <!-- Step 3: PME Owner or Member -->
+      <ng-container *ngIf="step === 3">
+        <div class="mb-3">
+          <label class="form-label">Êtes-vous propriétaire d'une entreprise ?</label>
+<div class="form-check">
+  <input class="form-check-input" type="radio" id="isProprietaireYes" value="true"
+         [checked]="signupForm.get('isProprietaire')?.value === 'true'"
+         (change)="onRoleChange('true', false)" />
+  <label class="form-check-label" for="isProprietaireYes">Oui, je suis propriétaire</label>
+</div>
+
+<div class="form-check">
+  <input class="form-check-input" type="radio" id="isProprietaireNo" value="false"
+         [checked]="signupForm.get('isProprietaire')?.value === 'false' && !isAutreSelected"
+         (change)="onRoleChange('false', false)" />
+  <label class="form-check-label" for="isProprietaireNo">Non, je souhaite rejoindre une entreprise</label>
+</div>
+
+<div class="form-check">
+  <input class="form-check-input" type="radio" id="isProprietaireAutre" value="false"
+         [checked]="signupForm.get('isProprietaire')?.value === 'false' && isAutreSelected"
+         (change)="onRoleChange('false', true)" />
+  <label class="form-check-label" for="isProprietaireAutre">Autre</label>
+</div>
+
+<div class="mb-3" *ngIf="signupForm.get('isProprietaire')?.value === 'true' || isAutreSelected">
+  <label for="idTypeProprietaire" class="form-label">
+    Type de {{ isAutreSelected ? 'compte' : 'propriété' }}
+  </label>
+  <select id="idTypeProprietaire" class="form-control"
+          formControlName="idTypeProprietaire" (change)="onTypePropritChange()">
+    <option value="" disabled>Sélectionner un type</option>
+    <option *ngFor="let type of filteredTypePropritList" [value]="type.id">{{ type.libelle }}</option>
+  </select>
+</div>
+
+        </div>
+
+        <!-- If Owner: Create PME -->
+        <div *ngIf="(selectedTypeProprit?.institution === true) && signupForm.get('isProprietaire')?.value === 'true'" class="pt-3 mt-3 border-top">
+          <h5 class="text-primary mb-3">Informations sur la {{selectedTypeProprit?.libelle}}</h5>
+
+          <!-- Section: Identité -->
+          <fieldset class="mb-4">
+            <legend class="fs-6 text-muted">Identité de l'entreprise</legend>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="nomAbreger" class="form-label">Nom abrégé</label>
+                <input type="text" id="nomAbreger" class="form-control" formControlName="nomAbreger" />
+                          <div class="text-danger small" *ngIf="signupForm.get('nomAbreger')?.invalid && signupForm.get('nomAbreger')?.touched">
+            Nom abrégé obligatoire.
+          </div>
+              </div>
+              <div class="col-md-6">
+                <label for="nomComplet" class="form-label">Nom complet</label>
+                <input type="text" id="nomComplet" class="form-control" formControlName="nomComplet" />
+                                          <div class="text-danger small" *ngIf="signupForm.get('nomComplet')?.invalid && signupForm.get('nomComplet')?.touched">
+            Nom complet obligatoire.
+          </div>
+              </div>
+              <div class="col-md-6">
+                <label for="numFiscal" class="form-label">Numéro fiscal</label>
+
+                      <div class="flex-grow-1 position-relative">
+        <input
+          type="text"
+          id="numFiscal"
+          class="form-control pe-5"
+          [readonly]="isLoadingPme"
+          formControlName="numFiscal"
+          autocomplete="off"
+        />
+
+        <!-- Spinner / Icon -->
+        <span class="position-absolute top-50 end-0 translate-middle-y me-2" *ngIf="pmeStatus !== null">
+          <ng-container [ngSwitch]="pmeStatus">
+            <span *ngSwitchCase="'loading'" class="spinner-border spinner-border-sm text-secondary" role="status"></span>
+            <i *ngSwitchCase="'invalid'" class="fas fa-check text-success"></i>
+            <i *ngSwitchCase="'valid'" class="fas fa-times text-danger"></i>
+          </ng-container>
+        </span>
+      </div>
+          <div class="text-danger small mt-1" *ngIf="pmeStatus === 'valid'">
+      Numéro fiscal invalide.
+    </div>
+
+              </div>
+              <div class="col-md-6">
+                <label for="datFondation" class="form-label">Date de fondation</label>
+                <input type="date" id="datFondation" class="form-control" formControlName="datFondation" />
+<div  class="text-danger small mt-1" *ngIf="signupForm.errors?.['minDate']">
+  La date de fondation doit être au moins d'un jour.
+</div>
+                                          <div class="text-danger small" *ngIf="signupForm.get('datFondation')?.invalid && signupForm.get('datFondation')?.touched">
+            Date fondation obligatoire.
+          </div>
+
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Section: Contact -->
+          <fieldset class="mb-4">
+            <legend class="fs-6 text-muted">Coordonnées</legend>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="adresse" class="form-label">Adresse</label>
+                <input type="text" id="adresse" class="form-control" formControlName="adresse" />
+              </div>
+                                                        <div class="text-danger small" *ngIf="signupForm.get('adresse')?.invalid && signupForm.get('adresse')?.touched">
+            Adresse obligatoire.
+          </div>
+              <div class="col-md-6">
+                <label for="ville" class="form-label">Ville</label>
+                <input type="text" id="ville" class="form-control" formControlName="ville" />
+              </div>
+                                                        <div class="text-danger small" *ngIf="signupForm.get('ville')?.invalid && signupForm.get('ville')?.touched">
+            Ville obligatoire.
+          </div>
+              <div class="col-md-6">
+                <label for="pays" class="form-label">Pays</label>
+                <input type="text" id="pays" class="form-control" formControlName="pays" />
+              </div>
+                                                        <div class="text-danger small" *ngIf="signupForm.get('pays')?.invalid && signupForm.get('pays')?.touched">
+            Pays obligatoire.
+          </div>
+              <div class="col-md-6">
+                <label for="telephone" class="form-label">Téléphone</label>
+                <input type="text" id="telephone" class="form-control" formControlName="telephone" />
+                                          <div class="text-danger small" *ngIf="signupForm.get('telephone')?.invalid && signupForm.get('telephone')?.touched">
+            Telephone obligatoire.
+          </div>
+
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Section: Responsable -->
+          <fieldset class="mb-4">
+            <legend class="fs-6 text-muted">Responsable</legend>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="nomContact" class="form-label">Nom du contact</label>
+                <input type="text" id="nomContact" class="form-control" formControlName="nomContact" />
+              </div>
+                                                        <div class="text-danger small" *ngIf="signupForm.get('nomContact')?.invalid && signupForm.get('nomContact')?.touched">
+            Nom contact obligatoire.
+          </div>
+              <div class="col-md-6">
+                <label for="courriel" class="form-label">Email de la PME</label>
+                <input type="email" id="courriel" class="form-control" formControlName="courriel" />
+              </div>
+                                                        <div class="text-danger small" *ngIf="signupForm.get('courriel')?.invalid && signupForm.get('courriel')?.touched">
+            Courriel obligatoire.
+          </div>
+              <div class="col-md-12">
+                <label for="site" class="form-label">Site web <small class="text-muted">(optionnel)</small></label>
+                <input type="text" id="site" class="form-control" formControlName="site" />
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Section: Classifications -->
+          <fieldset class="mb-3">
+            <legend class="fs-6 text-muted">Classification</legend>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="idSecteurActivite" class="form-label">Secteur d'activité</label>
+                <select id="idSecteurActivite" class="form-control" formControlName="idSecteurActivite">
+                  <option value="" disabled>Sélectionner un secteur</option>
+                  <option *ngFor="let secteur of secteurList" [value]="secteur.id">{{ secteur.libelle }}</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label for="statut" class="form-label">Statut</label>
+                <select id="statut" class="form-control" formControlName="statut">
+                  <option value="" disabled>Sélectionner un statut</option>
+                  <option *ngFor="let stat of statList" [value]="stat.code">{{ stat.libelle }}</option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+
+<div *ngIf="signupForm.get('isProprietaire')?.value === 'false' && !isAutreSelected">
+  <div class="mb-3">
+    <label for="selectedPmeName" class="form-label">Rejoindre une PME existante</label>
+
+    <div class="d-flex align-items-center gap-2">
+      <!-- Input -->
+      <div class="flex-grow-1 position-relative">
+        <input
+          type="text"
+          id="selectedPmeName"
+          class="form-control pe-5"
+          [readonly]="isLoadingPme"
+          formControlName="numFiscal"
+          (blur)="loadformerrors()"
+          autocomplete="off"
+        />
+
+        <!-- Spinner / Icon -->
+        <span class="position-absolute top-50 end-0 translate-middle-y me-2" *ngIf="pmeStatus !== null">
+          <ng-container [ngSwitch]="pmeStatus">
+            <span *ngSwitchCase="'loading'" class="spinner-border spinner-border-sm text-secondary" role="status"></span>
+            <i *ngSwitchCase="'valid'" class="fas fa-check text-success"></i>
+            <i *ngSwitchCase="'invalid'" class="fas fa-times text-danger"></i>
+          </ng-container>
+        </span>
+      </div>
+
+      <!-- Button -->
+    <!-- <button 
+        type="button" 
+        class="btn btn-outline-secondary"
+        (click)="checkPmeName()" 
+        [disabled]="isLoadingPme"
+        style="white-space: nowrap;"
+      >
+        Vérifier
+      </button> --> 
+    </div>
+
+    <div class="text-danger small mt-1" *ngIf="pmeStatus === 'invalid'">
+      Aucune PME trouvée avec ce numéro fiscal.
+    </div>
+  </div>
+</div>
+
+
+
+<div class="d-flex">
+  <button type="button" class="btn btn-secondary me-2 w-100" (click)="back()">Revenir</button>
+
+  <!-- Vérifier -->
+  <button 
+    type="button" 
+    class="btn btn-primary w-100"
+    *ngIf="showCheckButton"
+    (click)="checkPmeName()"
+    [disabled]="pmeStatus === 'loading'">
+    Vérifier numéro fiscal
+  </button>
+
+  <!-- Suivant -->
+  <button 
+    type="button" 
+    class="btn btn-primary w-100"
+    *ngIf="showNextButton"
+    [disabled]="signupForm.invalid"
+    (click)="beforeJustif()">
+    Suivant
+  </button>
+</div>
+
+      </ng-container>
+
+      <!-- Step 4: Justificatifs (Documents Upload) -->
+<!-- Step 4: Justificatifs (Documents Upload) -->
+      <!-- Step 4: Justificatifs (Documents Upload) -->
+      <ng-container *ngIf="step === 4">
+        <h4 class="mb-4">Documents justificatifs</h4>
+        <p class="text-muted mb-4">Veuillez télécharger les documents requis (PDF uniquement).</p>
+
+        <!-- Normal user: one PDF -->
+        <div *ngIf="signupForm.get('isProprietaire')?.value === 'false'" class="mb-4">
+          <div class="row g-3 align-items-center">
+            <div class="col-md-4">
+              <label class="form-label mb-0">Justificatif d'identité</label>
+            </div>
+            <div class="col-md-8 d-flex align-items-center">
+              <input 
+                type="file" 
+                accept=".pdf" 
+                (change)="onFilesSelected($event)" 
+                class="form-control file-input" 
+                id="identityFile"
+              />
+              <span class="ms-3 text-muted file-name">
+                {{ selectedFiles.length > 0 ? selectedFiles[0].name : 'Aucun fichier sélectionné' }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PME owner: multiple PDFs in two rows -->
+        <div *ngIf="signupForm.get('isProprietaire')?.value === 'true'">
+          <div class="row g-3 mb-4">
+            <div class="col-md-4 d-flex align-items-center">
+              <label for="numFiscalFile" class="form-label mb-0">Numéro fiscal (Attestation fiscale / registre fiscal)</label>
+            </div>
+            <div class="col-md-8 d-flex align-items-center">
+              <input 
+                type="file" 
+                accept=".pdf" 
+                (change)="onFileChange($event, 'numFiscal')" 
+                class="form-control file-input" 
+                id="numFiscalFile"
+              />
+              <span class="ms-3 text-muted file-name">
+                {{ justificatifFiles['numFiscal'] ? justificatifFiles['numFiscal'].name : 'Aucun fichier' }}
+              </span>
+            </div>
+
+            <div class="col-md-4 d-flex align-items-center">
+              <label for="nomCompletDateFile" class="form-label mb-0">Nom complet / Date (Registre de commerce - RNE)</label>
+            </div>
+            <div class="col-md-8 d-flex align-items-center">
+              <input 
+                type="file" 
+                accept=".pdf" 
+                (change)="onFileChange($event, 'nomCompletDate')" 
+                class="form-control file-input" 
+                id="nomCompletDateFile"
+              />
+              <span class="ms-3 text-muted file-name">
+                {{ justificatifFiles['nomCompletDate'] ? justificatifFiles['nomCompletDate'].name : 'Aucun fichier' }}
+              </span>
+            </div>
+
+            <div class="col-md-4 d-flex align-items-center">
+              <label for="adresseVilleFile" class="form-label mb-0">Justificatif de siège social</label>
+            </div>
+            <div class="col-md-8 d-flex align-items-center">
+              <input 
+                type="file" 
+                accept=".pdf" 
+                (change)="onFileChange($event, 'adresseVille')" 
+                class="form-control file-input" 
+                id="adresseVilleFile"
+              />
+              <span class="ms-3 text-muted file-name">
+                {{ justificatifFiles['adresseVille'] ? justificatifFiles['adresseVille'].name : 'Aucun fichier' }}
+              </span>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-4 d-flex align-items-center">
+              <label for="responsableContactFile" class="form-label mb-0">CIN ou Attestation de nomination</label>
+            </div>
+            <div class="col-md-8 d-flex align-items-center">
+              <input 
+                type="file" 
+                accept=".pdf" 
+                (change)="onFileChange($event, 'responsableContact')" 
+                class="form-control file-input" 
+                id="responsableContactFile"
+              />
+              <span class="ms-3 text-muted file-name">
+                {{ justificatifFiles['responsableContact'] ? justificatifFiles['responsableContact'].name : 'Aucun fichier' }}
+              </span>
+            </div>
+
+            <div class="col-md-4 d-flex align-items-center">
+              <label for="statutSecteurFile" class="form-label mb-0">Statut juridique, preuve d’activité</label>
+            </div>
+            <div class="col-md-8 d-flex align-items-center">
+              <input 
+                type="file" 
+                accept=".pdf" 
+                (change)="onFileChange($event, 'statutSecteur')" 
+                class="form-control file-input" 
+                id="statutSecteurFile"
+              />
+              <span class="ms-3 text-muted file-name">
+                {{ justificatifFiles['statutSecteur'] ? justificatifFiles['statutSecteur'].name : 'Aucun fichier' }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex mt-4">
+          <button type="button" class="btn btn-secondary me-2 w-100" (click)="back()">Revenir</button>
+          <button 
+            type="button" 
+            class="btn btn-primary w-100" 
+            (click)="onSubmit()" 
+            [disabled]="!canProceedJustificatifs()"
+          >
+            S'inscrire
+          </button>
+        </div>
+      </ng-container>
+
+
+      <!-- Step indicators -->
+      <div class="step-indicators text-center my-3">
+        <span
+          *ngFor="let steppy of [].constructor(4); let i = index"
+          class="step-dot"
+          [class.active]="step === i + 1">
+        </span>
+      </div>
+
+      <div class="mt-3 text-center">
+        Vous avez déjà un compte ? <a routerLink="/auth/login">Se connecter</a>
+      </div>
+
+    </form>
+  </div>
+</div>

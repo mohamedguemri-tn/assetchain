@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8" />
+    <title>Gestion des Types de Propriétaires</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet" />
+    <style>
+
+    </style>
+</head>
+
+<body>
+
+
+
+    <div class="statut-container">
+        <h2>Gestion des Statuts</h2>
+
+        <!-- Bouton flottant pour ajouter un nouveau statut -->
+        <button class="btn-add-floating" (click)="showAddForm()">
+            <span>+</span>
+        </button>
+
+        <!-- Section Tableau -->
+        <div class="table-section">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <!-- En-têtes avec champs de recherche -->
+                        <th>
+                            Code
+                            <input type="text" [(ngModel)]="searchCode"  (input)="applyFilter()" />
+                        </th>
+                        <th>
+                            Libellé
+                            <input type="text" [(ngModel)]="searchLibelle"  (input)="applyFilter()" />
+                        </th>
+                        <th>
+                            Description
+                            <input type="text" [(ngModel)]="searchDescription"  (input)="applyFilter()" />
+                        </th>
+                        <th>Ordre </th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let statut of pagedStatuts">
+                        <td>{{ statut.code }}</td>
+                        <td>{{ statut.libelle }}</td>
+                        <td>{{ statut.description || '-' }}</td>
+                        <td>{{ statut.ordreAffichage }}</td>
+                        <td class="statut-actions">
+                            <button class="edit" (click)="editStatut(statut)">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="delete" (click)="deleteStatut(statut.code, $event)">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    <tr *ngIf="pagedStatuts.length === 0">
+                        <td colspan="5" class="text-center">Aucun statut trouvé</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                <button (click)="previousPage()" [disabled]="currentPage === 1">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <span>Page {{ currentPage }} sur {{ totalPages }}</span>
+                <button (click)="nextPage()" [disabled]="currentPage === totalPages">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Section Formulaire -->
+        <div class="form-section" *ngIf="showForm">
+            <div class="edit-container">
+                <div class="edit-header">
+                    <h3>{{ isEditing ? 'Modifier le Statut' : 'Ajouter un Statut' }}</h3>
+                    <button class="btn-cancel" (click)="cancelEdit()">×</button>
+                </div>
+                <form [formGroup]="statutForm" (ngSubmit)="onSubmit()" class="edit-form">
+                    <!-- Champ Code -->
+                    <div class="form-group">
+                        <label for="code">Code</label>
+                        <input id="code" formControlName="code" placeholder="Entrez le code" />
+                        <div *ngIf="statutForm.get('code')?.invalid && statutForm.get('code')?.touched" class="error-message">
+                            <small *ngIf="statutForm.get('code')?.errors?.['required']">Le code est obligatoire.</small>
+                            <small *ngIf="statutForm.get('code')?.errors?.['minlength']">Le code doit avoir au moins 3 caractères.</small>
+                            <small *ngIf="statutForm.get('code')?.errors?.['maxlength']">Le code ne peut pas dépasser 5 caractères.</small>
+                        </div>
+                    </div>
+
+                    <!-- Champ Libellé -->
+                    <div class="form-group">
+                        <label for="libelle">Libellé</label>
+                        <input id="libelle" formControlName="libelle" placeholder="Entrez le libellé" />
+                        <div *ngIf="statutForm.get('libelle')?.invalid && statutForm.get('libelle')?.touched" class="error-message">
+                            <small *ngIf="statutForm.get('libelle')?.errors?.['required']">Le libellé est obligatoire.</small>
+                        </div>
+                    </div>
+
+                    <!-- Champ Description -->
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" formControlName="description" placeholder="Entrez la description"></textarea>
+                    </div>
+
+                    <!-- Champ Ordre d'affichage -->
+                    <div class="form-group">
+                        <label for="ordreAffichage">Ordre d'affichage</label>
+                        <input id="ordreAffichage" type="number" formControlName="ordreAffichage" placeholder="Entrez l'ordre d'affichage" />
+                        <div *ngIf="statutForm.get('ordreAffichage')?.invalid && statutForm.get('ordreAffichage')?.touched" class="error-message">
+                            <small *ngIf="statutForm.get('ordreAffichage')?.errors?.['required']">L'ordre d'affichage est obligatoire.</small>
+                        </div>
+                    </div>
+
+                    <!-- Bouton de soumission -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn-save" [disabled]="statutForm.invalid">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,70 @@
+<div class="container d-flex align-items-center justify-content-center min-vh-100">
+
+  <div class="card shadow p-4" style="max-width: 400px; width: 100%;">
+    <h2 class="text-center mb-4">Connexion</h2>
+
+    <div *ngIf="isLoading" class="overlay-loader">
+      <div class="spinner-border text-primary" role="status"></div>
+    </div>
+
+
+    <!-- Login form -->
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+      <div class="mb-3">
+        <label for="email" class="form-label">Adresse e-mail</label>
+        <input type="email" id="email" formControlName="email" class="form-control" placeholder="Entrez votre email" required>
+      </div>
+
+<div class="mb-3">
+  <label for="password" class="form-label">Mot de passe</label>
+  <div class="input-group">
+    <input [readonly]="isLoading"
+      [type]="showPassword ? 'text' : 'password'"
+      id="password"
+      class="form-control"
+      formControlName="password"
+    />
+    <span class="input-group-text no-outline" (click)="togglePasswordVisibility()" style="cursor: pointer;">
+      <i [class]="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+    </span>
+  </div>
+</div>
+
+<div class="text-end mb-3">
+  <a routerLink="/auth/forgot-password" class="text-decoration-none small">
+    Mot de passe oublié ?
+  </a>
+</div>
+
+
+          <!-- Server Errors -->
+    <div *ngIf="serverErrors.length > 0" class="alert alert-danger">
+      <ul class="mb-0">
+        <li *ngFor="let err of serverErrors">{{ err }}</li>
+      </ul>
+    </div>
+
+      <button type="submit" class="btn btn-primary w-100" [disabled]="loginForm.invalid">
+        Se connecter
+      </button>
+
+          <!-- Optional separator -->
+    <div class="text-center my-3">
+      <span class="text-muted">ou</span>
+    </div>
+
+          <!-- Google Sign-In -->
+    <div class="mb-3 text-center">
+      <button type="button" class="btn btn-outline-danger w-100">
+        <i class="fab fa-google me-2"></i> Se connecter avec Google
+      </button>
+    </div>
+
+
+
+      <div class="mt-3 text-center">
+        <a routerLink="/auth/register">Créer un compte</a>
+      </div>
+    </form>
+  </div>
+</div>

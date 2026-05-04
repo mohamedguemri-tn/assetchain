@@ -1,0 +1,6 @@
+@PFPME.ApplicationCoreAM_HostAddress = http://localhost:5202
+
+
+GET {{PFPME.ApplicationCoreAM_HostAddress}}/secteuractivite/
+Accept: application/json
+###

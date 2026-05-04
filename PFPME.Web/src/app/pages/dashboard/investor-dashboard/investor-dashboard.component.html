@@ -1,0 +1,245 @@
+<app-dashboard-layout pageTitle="Gestion des Investissements">
+  
+  <div class="fade-in space-y-8">
+    
+    <!-- Balance & KPI Overview -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <app-stat-card 
+        label="Solde Wallet" 
+        [value]="(walletBalance || '0' | number:'1.4-4') || '0'"
+        suffix="ETH"
+        icon="fas fa-wallet"
+        iconBgClass="bg-brand-50 text-brand-600">
+      </app-stat-card>
+
+      <app-stat-card 
+        label="Solde Smart Contract" 
+        [value]="(contractBalance || '0' | number:'1.4-4') || '0'"
+        suffix="ETH"
+        icon="fas fa-file-contract"
+        iconBgClass="bg-indigo-50 text-indigo-600">
+      </app-stat-card>
+
+      <app-stat-card 
+        label="Total Investi" 
+        [value]="getTotalInvested() | currency:'USD'"
+        [trend]="8.4"
+        icon="fas fa-sack-dollar"
+        iconBgClass="bg-success/10 text-success">
+      </app-stat-card>
+    </div>
+
+    <!-- Loans Management Section -->
+    <div class="card-modern !p-0 overflow-hidden">
+      <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold">Opportunités de Financement</h3>
+          <p class="text-sm text-slate-500 mt-1">Gérez vos prêts actifs et découvrez de nouvelles demandes.</p>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="flex items-center gap-2">
+            <span class="flex h-3 w-3 rounded-full bg-warning animate-pulse"></span>
+            <span class="text-sm font-bold text-slate-700">{{ getPendingLoansCount() }} Demandes</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="table-modern">
+          <thead>
+            <tr>
+              <th>ID Prêt</th>
+              <th>Emprunteur</th>
+              <th>Montant</th>
+              <th>Taux</th>
+              <th>Échéance</th>
+              <th>Statut</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let loan of loans">
+              <td class="font-bold text-slate-900">{{ loan.id }}</td>
+              <td>
+                <div class="flex items-center gap-3">
+                  <div class="h-10 w-10 rounded-xl bg-slate-100 flex items-center justify-center shrink-0 border border-slate-200">
+                    <img *ngIf="loan.borrower.avatar" [src]="loan.borrower.avatar" class="h-full w-full rounded-xl object-cover">
+                    <i *ngIf="!loan.borrower.avatar" class="fas fa-building text-slate-400"></i>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="font-bold text-slate-900">{{ loan.borrower.name }}</span>
+                    <span class="text-xs text-slate-500">{{ loan.borrower.type }}</span>
+                  </div>
+                </div>
+              </td>
+              <td class="font-medium text-slate-900">{{ loan.amount | currency:'USD' }}</td>
+              <td>
+                <span class="px-2 py-1 bg-brand-50 text-brand-700 rounded-lg font-bold text-xs">{{ loan.interestRate }}%</span>
+              </td>
+              <td>{{ loan.dueDate | date:'dd/MM/yyyy' }}</td>
+              <td>
+                <app-status-badge [status]="loan.status" [label]="loan.status"></app-status-badge>
+              </td>
+              <td class="text-right">
+                <div class="flex justify-end gap-2">
+                  <!-- PENDING Actions -->
+                  <ng-container *ngIf="loan.status === 'PENDING'">
+                    <button class="p-2 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors" (click)="showLoanDetails(loan)" title="Détails">
+                      <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="btn-brand !py-1 !px-3 !text-xs" (click)="depositLoanAmount(loan)" [disabled]="!isBlockchainReady">
+                      <i class="fas fa-bolt"></i> Financer
+                    </button>
+                    <button class="p-2 text-danger hover:bg-red-50 rounded-lg transition-colors" (click)="refuseLoan(loan)" title="Refuser">
+                      <i class="fas fa-times"></i>
+                    </button>
+                  </ng-container>
+
+                  <!-- ACCEPTED Actions -->
+                  <ng-container *ngIf="loan.status === 'ACCEPTED'">
+                    <button class="p-2 text-brand-600 hover:bg-brand-50 rounded-lg transition-colors" (click)="showRepayments(loan)" title="Remboursements">
+                      <i class="fas fa-list-check"></i>
+                    </button>
+                    <button *ngIf="hasPendingWithdrawals(loan)" 
+                            class="p-2 text-success hover:bg-green-50 rounded-lg transition-colors" 
+                            (click)="withdrawRepayment(loan)" 
+                            [disabled]="!isBlockchainReady"
+                            title="Retirer les fonds">
+                      <i class="fas fa-hand-holding-dollar"></i>
+                    </button>
+                    <button *ngIf="areAllRepaymentsPaid(loan)" 
+                            class="p-2 text-slate-400 hover:bg-slate-100 rounded-lg transition-colors" 
+                            (click)="closeLoan(loan)" 
+                            title="Clôturer">
+                      <i class="fas fa-lock"></i>
+                    </button>
+                  </ng-container>
+
+                  <!-- CLOSED / REFUSED Actions -->
+                  <ng-container *ngIf="loan.status === 'CLOSED' || loan.status === 'REFUSED'">
+                    <button class="p-2 text-slate-400 hover:bg-slate-100 rounded-lg transition-colors" (click)="showLoanDetails(loan)">
+                      <i class="fas fa-eye"></i>
+                    </button>
+                    <button *ngIf="loan.status === 'REFUSED'" class="p-2 text-brand-400 hover:bg-brand-50 rounded-lg transition-colors" (click)="reopenLoan(loan)">
+                      <i class="fas fa-redo"></i>
+                    </button>
+                  </ng-container>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loan Details Dialog -->
+  <p-dialog header="Détails de la Demande de Prêt"
+            [(visible)]="displayLoanDetailsDialog"
+            [style]="{width: '550px'}"
+            [modal]="true"
+            [draggable]="false"
+            [resizable]="false"
+            styleClass="modern-dialog">
+    <div *ngIf="selectedLoan" class="space-y-6">
+      <div class="flex items-center gap-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
+        <div class="h-16 w-16 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-2xl text-brand-600 shadow-sm">
+          <i class="fas fa-building"></i>
+        </div>
+        <div>
+          <h4 class="text-lg font-bold text-slate-900">{{ selectedLoan.borrower.name }}</h4>
+          <p class="text-sm text-slate-500 font-medium">{{ selectedLoan.borrower.type }}</p>
+        </div>
+        <div class="ml-auto">
+          <app-status-badge [status]="selectedLoan.status" [label]="selectedLoan.status"></app-status-badge>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div class="p-4 bg-white border border-slate-100 rounded-xl shadow-sm">
+          <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Montant Demandé</p>
+          <p class="text-xl font-bold text-slate-900">{{ selectedLoan.amount | currency:'USD' }}</p>
+        </div>
+        <div class="p-4 bg-white border border-slate-100 rounded-xl shadow-sm">
+          <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Taux d'Intérêt</p>
+          <p class="text-xl font-bold text-brand-600">{{ selectedLoan.interestRate }}% <span class="text-xs text-slate-400">APR</span></p>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="text-sm font-bold text-slate-700 mb-2 uppercase tracking-wide">Description du projet</h4>
+        <p class="text-slate-600 leading-relaxed text-sm bg-slate-50 p-4 rounded-xl border border-slate-100">{{ selectedLoan.description }}</p>
+      </div>
+
+      <div class="flex items-center justify-between p-4 border-t border-slate-100 bg-slate-50/50 -mx-6 -mb-6">
+        <div class="text-xs text-slate-500">
+          Échéance: <span class="font-bold text-slate-700">{{ selectedLoan.dueDate | date:'dd/MM/yyyy' }}</span>
+        </div>
+        <div class="flex gap-3">
+          <button (click)="displayLoanDetailsDialog = false" class="btn-outline !py-1.5 !text-sm">Fermer</button>
+          <button *ngIf="selectedLoan.status === 'PENDING'" (click)="depositLoanAmount(selectedLoan); displayLoanDetailsDialog = false" class="btn-brand !py-1.5 !text-sm">Financer maintenant</button>
+        </div>
+      </div>
+    </div>
+  </p-dialog>
+
+  <!-- Repayments Dialog -->
+  <p-dialog header="Échéancier de Remboursement"
+            [(visible)]="displayRepaymentsDialog"
+            [style]="{width: '650px'}"
+            [modal]="true"
+            [draggable]="false"
+            [resizable]="false">
+    <div *ngIf="selectedLoan" class="space-y-6">
+      <div class="overflow-hidden border border-slate-100 rounded-xl">
+        <table class="table-modern">
+          <thead>
+            <tr class="!bg-slate-50">
+              <th>Échéance</th>
+              <th>Montant</th>
+              <th>Statut</th>
+              <th class="text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let repayment of selectedLoan.repayments">
+              <td class="font-medium text-slate-600">{{ repayment.date | date:'dd/MM/yyyy' }}</td>
+              <td class="font-bold text-slate-900">{{ repayment.amount | currency:'USD' }}</td>
+              <td>
+                <app-status-badge [status]="repayment.status" [label]="repayment.status"></app-status-badge>
+              </td>
+              <td class="text-right">
+                <button *ngIf="repayment.status === 'PAID' && !repayment.isWithdrawn"
+                        class="text-xs font-bold text-brand-600 hover:text-brand-700 px-3 py-1 bg-brand-50 rounded-lg transition-all"
+                        (click)="withdrawRepayment(selectedLoan)"
+                        [disabled]="!isBlockchainReady">
+                  Retirer
+                </button>
+                <span *ngIf="repayment.isWithdrawn" class="text-xs text-slate-400 font-medium italic">Fonds retirés</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="flex justify-between items-center p-4 bg-brand-50 rounded-xl border border-brand-100">
+        <div class="flex items-center gap-3">
+          <div class="h-10 w-10 bg-white rounded-lg flex items-center justify-center text-brand-600 shadow-sm">
+            <i class="fas fa-hand-holding-dollar"></i>
+          </div>
+          <div>
+            <p class="text-xs font-bold text-brand-800 uppercase">Total Retirable</p>
+            <p class="text-lg font-bold text-brand-900">Calcul en cours...</p>
+          </div>
+        </div>
+        <button class="btn-brand !py-2 !px-4"
+                (click)="withdrawRepayment(selectedLoan)"
+                [disabled]="!isBlockchainReady || !hasPendingWithdrawals(selectedLoan)">
+          Tout retirer
+        </button>
+      </div>
+    </div>
+  </p-dialog>
+
+  <p-toast position="bottom-right"></p-toast>
+</app-dashboard-layout>

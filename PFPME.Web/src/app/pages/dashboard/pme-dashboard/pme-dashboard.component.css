@@ -1,0 +1,135 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  /*.btn-primary {
+    @apply bg-primary-500 text-white px-4 py-2 rounded-lg hover:bg-primary-600 transition-colors duration-200;
+  }
+*/
+  .btn-secondary {
+    @apply bg-white text-gray-700 px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors duration-200;
+  }
+
+  .btn-icon {
+    @apply w-9 h-9 flex items-center justify-center rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors duration-200;
+  }
+
+    .btn-icon.danger {
+      @apply text-red-600 hover:bg-red-50;
+    }
+
+  .stat-card {
+    @apply bg-white p-6 rounded-xl shadow-sm border border-gray-100;
+  }
+
+  .nav-link {
+    @apply flex items-center py-2 px-4 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200;
+  }
+
+  .status-badge {
+    @apply px-2.5 py-1 rounded-full text-sm font-medium;
+  }
+
+  .modal-overlay {
+    @apply fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4;
+  }
+
+  .modal-content {
+    @apply bg-white rounded-lg p-6 w-full max-w-md;
+  }
+  .btn-icon.tokenize {
+    @apply bg-purple-100 text-purple-800 hover:bg-purple-200 transition-colors duration-200;
+  }
+}
+.sidebar-expanded {
+  width: 250px; /* ou toute autre valeur */
+  transition: width 0.3s ease;
+}
+
+.sidebar-collapsed {
+  width: 60px; /* ou toute autre valeur */
+  transition: width 0.3s ease;
+}
+
+.nav-link.active {
+  @apply bg-blue-50 text-blue-600;
+}
+/*@layer utilities {
+  .animate-fade-in {
+    animation: fadeIn 0.3s ease-in-out;
+  }
+
+  .animate-slide-up {
+    animation: slideUp 0.3s ease-out;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}*/
+:host ::ng-deep .error-snackbar {
+  background-color: #f44336;
+  color: white;
+}
+/* Ajoutez à votre fichier CSS */
+.btn-primary {
+  @apply bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors duration-200;
+}
+
+.token-badge {
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+}
+
+.token-badge.valid {
+  @apply bg-green-100 text-green-800;
+}
+
+.token-badge.pending {
+  @apply bg-yellow-100 text-yellow-800;
+}
+
+.token-badge.rejected {
+  @apply bg-red-100 text-red-800;
+}
+
+/* Animation pour le modal */
+.modal-enter {
+  opacity: 0;
+  transform: translateY(-20px);
+}
+
+.modal-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: all 0.3s ease;
+}
+
+.modal-exit {
+  opacity: 1;
+}
+
+.modal-exit-active {
+  opacity: 0;
+  transform: translateY(-20px);
+  transition: all 0.3s ease;
+}
+

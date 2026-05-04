@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8" />
+    <title>Gestion des Types de Propriétaires</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet" />
+    <style>
+
+    </style>
+</head>
+
+<body>
+
+    <div class="type-proprietaire-container">
+        <h2>Gestion des Paramètres Blockchain</h2>
+
+        <!-- Bouton flottant pour ajouter un nouveau paramètre -->
+        <button class="btn-add-floating" (click)="addParamBlockchain()">
+            <span>+</span>
+        </button>
+
+        <!-- Section Tableau -->
+        <div class="table-section">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Clé</th>
+                        <th>Valeur</th>
+                        <th>Description</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let param of pagedParamBlockchains">
+                        <td>{{ param.cle || 'N/A' }}</td>
+                        <td>{{ param.valeur || 'N/A' }}</td>
+                        <td>{{ param.description || 'N/A' }}</td>
+                        <td class="type-proprietaire-actions">
+                            <button class="edit" (click)="editParamBlockchain(param)">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="delete" (click)="deleteParamBlockchain(param.id)">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    <tr *ngIf="pagedParamBlockchains.length === 0">
+                        <td colspan="4" class="text-center">Aucun paramètre trouvé</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                <button (click)="previousPage()" [disabled]="currentPage === 1">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <span>Page {{ currentPage }} sur {{ totalPages }}</span>
+                <button (click)="nextPage()" [disabled]="currentPage === totalPages">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Section Formulaire -->
+        <div class="form-section" *ngIf="showEditForm || showAddForm">
+            <div class="edit-container">
+                <div class="edit-header">
+                    <h3>{{ selectedParam ? 'Modifier le Paramètre' : 'Ajouter un Paramètre' }}</h3>
+                    <button class="btn-cancel" (click)="selectedParam ? cancelEdit() : cancelAdd()">×</button>
+                </div>
+                <form [formGroup]="editForm" (ngSubmit)="selectedParam ? onEditSubmit() : onAddSubmit()" class="edit-form">
+                    <!-- Champ Objet Group -->
+                    <div class="form-group">
+                        <label for="objetGroup">Objet Group</label>
+                        <input id="objetGroup" formControlName="objetGroup" placeholder="Entrez l'objet group" />
+                    </div>
+
+                    <!-- Champ Clé -->
+                    <div class="form-group">
+                        <label for="cle">Clé</label>
+                        <input id="cle" formControlName="cle" placeholder="Entrez la clé" />
+                    </div>
+
+                    <!-- Champ Valeur -->
+                    <div class="form-group">
+                        <label for="valeur">Valeur</label>
+                        <input id="valeur" formControlName="valeur" placeholder="Entrez la valeur" />
+                    </div>
+
+                    <!-- Champ Description -->
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" formControlName="description" placeholder="Entrez la description"></textarea>
+                    </div>
+
+                    <!-- Bouton de soumission -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn-save" [disabled]="editForm.invalid">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    </body>
+    </html>

@@ -1,0 +1,19 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "PFPME.ApplicationCoreAM\\PFPME.ApplicationCoreAM.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "PFPME.ApplicationCoreOB\\PFPME.ApplicationCoreOB.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "PFPME.ApplicationCoreSP\\PFPME.ApplicationCoreSP.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

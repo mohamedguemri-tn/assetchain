@@ -1,0 +1,281 @@
+<app-dashboard-layout pageTitle="Gestion des Actifs PME">
+  
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="flex flex-col items-center justify-center min-h-[400px]">
+    <div class="h-12 w-12 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin"></div>
+    <p class="mt-4 text-slate-500 font-medium">Chargement des données...</p>
+  </div>
+
+  <!-- Approval Waiting State -->
+  <div *ngIf="!isLoading && isApproved === false" class="card-modern max-w-2xl mx-auto text-center py-12 px-8">
+    <div class="h-20 w-20 bg-danger/10 text-danger rounded-full flex items-center justify-center mx-auto mb-6">
+      <i class="fas fa-business-time text-4xl"></i>
+    </div>
+    <h1 class="text-2xl font-bold text-slate-900 mb-2">Entreprise en attente d'approbation</h1>
+    <p class="text-slate-600 mb-8">
+      L'administrateur n'a pas encore validé votre profil d'entreprise. Vous serez notifié dès que vous pourrez commencer à tokeniser vos actifs.
+    </p>
+    <button class="btn-brand mx-auto" routerLink="/">Retour à l'accueil</button>
+  </div>
+
+  <!-- Main Dashboard Content -->
+  <div *ngIf="isApproved === true" class="fade-in space-y-8">
+    
+    <!-- Top Actions & Search -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="relative max-w-md w-full">
+        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+        <input type="text"
+               placeholder="Rechercher un actif par nom ou description..."
+               [(ngModel)]="searchQuery"
+               (input)="filterActifs()"
+               class="input-modern pl-11">
+      </div>
+      
+      <div class="flex items-center gap-3">
+        <button class="btn-outline" (click)="connectWallet()">
+          <i class="fas fa-wallet"></i>
+          <span>{{ connectedAddress ? (connectedAddress | slice:0:6) + '...' + (connectedAddress | slice:-4) : 'Relier Wallet' }}</span>
+        </button>
+        <button class="btn-brand" (click)="resetForm(); showAddActifModal = true">
+          <i class="fas fa-plus"></i>
+          <span>Nouvel Actif</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Statistics Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <app-stat-card 
+        label="Valeur Totale" 
+        [value]="totalValeurActifs | currency:'USD'"
+        [trend]="evolutionValeurMensuelle"
+        icon="fas fa-chart-line"
+        iconBgClass="bg-brand-50 text-brand-600">
+      </app-stat-card>
+
+      <app-stat-card 
+        label="Actifs Tokenisés" 
+        [value]="actifsTokenises.length.toString()"
+        [suffix]="'/ ' + actifs.length"
+        icon="fas fa-coins"
+        iconBgClass="bg-indigo-50 text-indigo-600"
+        [progress]="(actifsTokenises.length / (actifs.length || 1) * 100)"
+        progressLabel="Ratio de Tokenisation"
+        progressColorClass="bg-indigo-600">
+      </app-stat-card>
+
+      <app-stat-card 
+        label="Prêts Actifs" 
+        value="$89,450"
+        icon="fas fa-hand-holding-dollar"
+        iconBgClass="bg-amber-50 text-amber-600"
+        [progress]="65"
+        progressLabel="Capacité Utilisée"
+        progressColorClass="bg-amber-500">
+      </app-stat-card>
+
+      <app-stat-card 
+        label="Rendement Moyen" 
+        [value]="(rendementMoyen * 100).toFixed(1)"
+        suffix="%"
+        [trend]="evolutionRendement"
+        icon="fas fa-percentage"
+        iconBgClass="bg-success/10 text-success">
+      </app-stat-card>
+    </div>
+
+    <!-- Assets Table -->
+    <div class="card-modern !p-0 overflow-hidden">
+      <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-lg font-bold">Inventaire des Actifs</h3>
+        <div class="flex items-center gap-2">
+          <span class="text-sm text-slate-500 font-medium">Afficher</span>
+          <select [(ngModel)]="itemsPerPage" (change)="changeItemsPerPage(itemsPerPage)" class="text-sm border-slate-200 rounded-lg p-1 outline-none focus:ring-2 focus:ring-brand-500">
+            <option *ngFor="let option of itemsPerPageOptions" [value]="option">{{ option }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="table-modern">
+          <thead>
+            <tr>
+              <th>Nom de l'Actif</th>
+              <th>Type</th>
+              <th>Valeur Unitaire</th>
+              <th>Quantité</th>
+              <th>Statut</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let actif of paginatedActifs">
+              <td>
+                <div class="flex flex-col">
+                  <span class="font-bold text-slate-900">{{ actif.nom }}</span>
+                  <span class="text-xs text-slate-500 truncate max-w-[200px]">{{ actif.description || 'Aucune description' }}</span>
+                </div>
+              </td>
+              <td>
+                <span class="text-slate-600">{{ actif.typeNavigation?.libelle || 'N/A' }}</span>
+              </td>
+              <td class="font-medium text-slate-900">{{ actif.valUnitaire | currency:'USD' }}</td>
+              <td>{{ actif.nbrUnite }}</td>
+              <td>
+                <app-status-badge [status]="actif.statut" [label]="getStatutLibelle(actif.statut)"></app-status-badge>
+              </td>
+              <td class="text-right">
+                <div class="flex justify-end gap-2">
+                  <button class="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors" 
+                          (click)="onTokenize(actif)" 
+                          [disabled]="isProcessing || actif.statut === 'ATO'"
+                          title="Tokeniser l'actif">
+                    <i class="fas fa-coins"></i>
+                  </button>
+                  <button *ngIf="actif.statut !== 'ATO'" 
+                          class="p-2 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors" 
+                          (click)="editActif(actif)" 
+                          title="Modifier">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button *ngIf="actif.statut === 'ATO'" 
+                          class="p-2 text-brand-600 hover:bg-brand-50 rounded-lg transition-colors" 
+                          (click)="viewAssetDetails(actif.id)" 
+                          title="Détails Blockchain">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                  <button class="p-2 text-danger hover:bg-red-50 rounded-lg transition-colors" 
+                          (click)="deleteActif(actif)" 
+                          title="Supprimer">
+                    <i class="fas fa-trash-alt"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="paginatedActifs.length === 0">
+              <td colspan="6" class="py-12 text-center text-slate-500">
+                <div class="flex flex-col items-center">
+                  <i class="fas fa-folder-open text-3xl mb-3 opacity-20"></i>
+                  <p>Aucun actif trouvé</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination Area -->
+      <div class="p-6 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <span class="text-sm text-slate-500 font-medium">
+          Affichage de <span class="text-slate-900">{{ getCurrentRange() }}</span>
+        </span>
+        
+        <div class="flex items-center gap-1">
+          <button (click)="previousPage()" [disabled]="currentPage === 1" 
+                  class="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-30 transition-colors">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          
+          <div class="flex gap-1">
+            <button *ngFor="let page of getPages()" (click)="goToPage(page)"
+                    [class]="page === currentPage ? 'bg-brand-600 text-white border-brand-600 shadow-md shadow-brand-200' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'"
+                    class="w-10 h-10 font-bold border rounded-lg transition-all">
+              {{ page }}
+            </button>
+          </div>
+
+          <button (click)="nextPage()" [disabled]="currentPage >= getTotalPages()" 
+                  class="p-2 border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-30 transition-colors">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Asset Modal -->
+  <div *ngIf="showAddActifModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 fade-in">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-8 py-6 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">{{ actifForm.value.id ? 'Modifier' : 'Ajouter' }} un Actif</h2>
+          <p class="text-sm text-slate-500 mt-1">Remplissez les détails pour enregistrer l'actif dans votre inventaire.</p>
+        </div>
+        <button (click)="showAddActifModal = false" class="h-10 w-10 text-slate-400 hover:text-slate-600 hover:bg-slate-200 rounded-full transition-all flex items-center justify-center">
+          <i class="fas fa-times text-xl"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <form [formGroup]="actifForm" (ngSubmit)="onSubmit()" class="p-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Left Column -->
+          <div class="space-y-4">
+            <div class="space-y-1">
+              <label class="text-sm font-bold text-slate-700">Nom de l'actif <span class="text-danger">*</span></label>
+              <input formControlName="nom" class="input-modern" placeholder="Ex: Machine Industrielle X1">
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-sm font-bold text-slate-700">Description</label>
+              <textarea formControlName="description" rows="3" class="input-modern" placeholder="Détails de l'actif..."></textarea>
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-sm font-bold text-slate-700">Localisation</label>
+              <input formControlName="localisation" class="input-modern" placeholder="Ex: Paris, France">
+            </div>
+          </div>
+
+          <!-- Right Column -->
+          <div class="space-y-4">
+            <div class="space-y-1">
+              <label class="text-sm font-bold text-slate-700">Type d'actif <span class="text-danger">*</span></label>
+              <select formControlName="idType" class="input-modern">
+                <option value="0" disabled>Sélectionnez un type</option>
+                <option *ngFor="let type of types" [value]="type.id">{{ type.libelle }}</option>
+              </select>
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-sm font-bold text-slate-700">Garant <span class="text-danger">*</span></label>
+              <select formControlName="idGarant" class="input-modern">
+                <option *ngIf="currentPmeId" [value]="currentPmeId">Même que PME (Défaut)</option>
+                <option *ngFor="let garant of garants" [value]="garant.id">{{ garant.nomComplet }}</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div class="space-y-1">
+                <label class="text-sm font-bold text-slate-700">Valeur ($) <span class="text-danger">*</span></label>
+                <input type="number" formControlName="valUnitaire" class="input-modern">
+              </div>
+              <div class="space-y-1">
+                <label class="text-sm font-bold text-slate-700">Quantité <span class="text-danger">*</span></label>
+                <input type="number" formControlName="nbrUnite" class="input-modern">
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-sm font-bold text-slate-700">Statut <span class="text-danger">*</span></label>
+              <select formControlName="statut" class="input-modern">
+                <option *ngFor="let statut of statuts" [value]="statut.code">{{ statut.libelle }}</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="mt-8 pt-6 border-t border-slate-100 flex justify-end gap-3">
+          <button type="button" (click)="showAddActifModal = false" class="btn-outline">Annuler</button>
+          <button type="submit" class="btn-brand px-8" [disabled]="!actifForm.valid">
+            <i class="fas fa-save"></i>
+            {{ actifForm.value.id ? 'Mettre à jour' : 'Enregistrer Actif' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</app-dashboard-layout>

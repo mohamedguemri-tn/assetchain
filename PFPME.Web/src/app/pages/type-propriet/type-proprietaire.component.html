@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8" />
+    <title>Gestion des Types de Propriétaires</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet" />
+    <style>
+       
+    </style>
+</head>
+<body>
+    <div class="type-proprietaire-container">
+        <h2>Gestion des Types de Propriétaires</h2>
+
+        <!-- Bouton flottant pour ajouter un nouveau type de propriétaire -->
+        <button class="btn-add-floating" (click)="showAddForm()">
+            <span>+</span>
+        </button>
+
+        <!-- Section Tableau -->
+        <div class="table-section">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <!-- Colonne Code avec filtre -->
+                        <th>
+                            Code
+                            <input [(ngModel)]="searchCode" (input)="applyFilter()" />
+                        </th>
+
+                        <!-- Colonne Libellé avec filtre -->
+                        <th>
+                            Libellé
+                            <input [(ngModel)]="searchLibelle" (input)="applyFilter()" />
+                        </th>
+
+                        <!-- Colonne Description avec filtre -->
+                        <th>
+                            Description
+                            <input [(ngModel)]="searchDescription" (input)="applyFilter()" />
+                        </th>
+
+                        <!-- Colonne Date de création avec filtre -->
+                        <th>
+                            Date de création
+                            <input type="date" [(ngModel)]="searchCreationDate" (input)="applyFilter()" />
+                        </th>
+
+
+
+                        <!-- Colonne Actions (sans filtre) -->
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of pagedTypeProprietaires">
+                        <td>{{ item.code }}</td>
+                        <td>{{ item.libelle }}</td>
+                        <td>{{ item.description }}</td>
+                        <td>{{ item.dahCreation | date: 'dd/MM/yyyy' }}</td>
+                        <td class="type-proprietaire-actions">
+                            <button class="edit" (click)="editTypeProprietaire(item)">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="delete" (click)="deleteTypeProprietaire(item.id!, $event)">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                <button (click)="previousPage()" [disabled]="currentPage === 1">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <span>Page {{ currentPage }} sur {{ totalPages }}</span>
+                <button (click)="nextPage()" [disabled]="currentPage === totalPages">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Section Formulaire -->
+        <!-- Section Formulaire -->
+        <div class="form-section" *ngIf="showForm">
+            <div class="edit-container">
+                <!-- Titre -->
+                <div class="edit-header">
+                    <h3>{{ isEditing ? 'Modifier le Type de Propriétaire' : 'Ajouter un Type de Propriétaire' }}</h3>
+                    <button class="btn-cancel" (click)="cancelEdit()">×</button>
+                </div>
+
+                <!-- Premier trait continu -->
+                <hr class="form-divider">
+
+                <!-- Contenu du formulaire -->
+                <form [formGroup]="typeProprietaireForm" (ngSubmit)="onSubmit()" class="edit-form">
+                    <!-- Champ Code -->
+                    <div class="form-group">
+                        <label for="code">Code</label>
+                        <input id="code" formControlName="code" placeholder="Entrez le code" />
+                        <div *ngIf="typeProprietaireForm.get('code')?.invalid && typeProprietaireForm.get('code')?.touched" class="error-message">
+                            <small *ngIf="typeProprietaireForm.get('code')?.errors?.['required']">Le code est obligatoire.</small>
+                        </div>
+                    </div>
+
+                    <!-- Champ Libellé -->
+                    <div class="form-group">
+                        <label for="libelle">Libellé</label>
+                        <input id="libelle" formControlName="libelle" placeholder="Entrez le libellé" />
+                        <div *ngIf="typeProprietaireForm.get('libelle')?.invalid && typeProprietaireForm.get('libelle')?.touched" class="error-message">
+                            <small *ngIf="typeProprietaireForm.get('libelle')?.errors?.['required']">Le libellé est obligatoire.</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group checkbox-group">
+                        <input id="institution" type="checkbox" formControlName="institution" />
+                        <label for="institution">Institution</label>
+                    </div>
+
+                    <!-- Champ PeutGererActif (Optionnel) -->
+                    <div class="form-group checkbox-group">
+                        <input id="peutGererActif" type="checkbox" formControlName="peutGererActif" />
+                        <label for="peutGererActif">Peut gérer les actifs</label>
+                    </div>
+
+                    <!-- Champ Description (Optionnel) -->
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" formControlName="description" placeholder="Entrez la description"></textarea>
+                    </div>
+
+                                    <hr class="form-divider">
+
+                <!-- Bouton de soumission -->
+                <div class="form-actions">
+                    <button type="submit" class="btn-save" [disabled]="typeProprietaireForm.invalid">Enregistrer</button>
+                </div>
+                
+                </form>
+
+                <!-- Deuxième trait continu -->
+
+            </div>
+        </div>
+    </div>
+   
+</body>
+</html>

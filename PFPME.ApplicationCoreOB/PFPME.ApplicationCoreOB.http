@@ -1,0 +1,6 @@
+@PFPME.ApplicationCoreOB_HostAddress = https://localhost:7201
+
+GET {{PFPME.ApplicationCoreOB_HostAddress}}/secteuractivite/
+Accept: application/json
+
+###

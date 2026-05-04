@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8" />
+    <title></title>
+</head>
+<body>
+    <div class="register-container">
+        <h2>Inscription</h2>
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+            <!-- Nom abrégé -->
+            <div class="form-group">
+                <label for="nomAbreger">Nom abrégé</label>
+                <input type="text"
+                       id="nomAbreger"
+                       formControlName="nomAbreger"
+                       required />
+            </div>
+
+            <!-- Nom complet -->
+            <div class="form-group">
+                <label for="nomComplet">Nom complet</label>
+                <input type="text"
+                       id="nomComplet"
+                       formControlName="nomComplet"
+                       required />
+            </div>
+
+            <!-- Numéro fiscal -->
+            <div class="form-group">
+                <label for="numFiscal">Numéro fiscal</label>
+                <input type="text"
+                       id="numFiscal"
+                       formControlName="numFiscal"
+                       required />
+            </div>
+
+            <!-- Type de propriétaire -->
+            <div class="form-group">
+                <label for="idTypeProprietaire">Type de propriétaire</label>
+                <select id="idTypeProprietaire"
+                        formControlName="idTypeProprietaire"
+                        required>
+                    <option *ngFor="let type of typesProprietaire" [value]="type.IDE_TYPE_PROPRIT">
+                        {{ type.LIB_PROPRIT }}
+                    </option>
+                </select>
+            </div>
+
+            <!-- Secteur d'activité -->
+            <div class="form-group">
+                <label for="idSecteurActivite">Secteur d'activité</label>
+                <select id="idSecteurActivite"
+                        formControlName="idSecteurActivite"
+                        required>
+                    <option *ngFor="let secteur of secteursActivite" [value]="secteur.IDE_SECTEUR_ACTIVT">
+                        {{ secteur.LIB_SECTEUR }}
+                    </option>
+                </select>
+            </div>
+
+            <!-- Adresse -->
+            <div class="form-group">
+                <label for="adresse">Adresse</label>
+                <input type="text" id="adresse" formControlName="adresse" />
+            </div>
+
+            <!-- Ville -->
+            <div class="form-group">
+                <label for="ville">Ville</label>
+                <input type="text" id="ville" formControlName="ville" />
+            </div>
+
+            <!-- Pays -->
+            <div class="form-group">
+                <label for="pays">Pays</label>
+                <input type="text" id="pays" formControlName="pays" />
+            </div>
+
+            <!-- Nom du contact -->
+            <div class="form-group">
+                <label for="nomContact">Nom du contact</label>
+                <input type="text" id="nomContact" formControlName="nomContact" />
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" formControlName="email" required />
+            </div>
+
+            <!-- Site web -->
+            <div class="form-group">
+                <label for="site">Site web</label>
+                <input type="text" id="site" formControlName="site" />
+            </div>
+
+            <!-- Téléphone -->
+            <div class="form-group">
+                <label for="telephone">Téléphone</label>
+                <input type="text" id="telephone" formControlName="telephone" />
+            </div>
+
+            <!-- Date de fondation -->
+            <div class="form-group">
+                <label for="datFondation">Date de fondation</label>
+                <input type="date" id="datFondation" formControlName="datFondation" />
+            </div>
+
+            <!-- Bouton de soumission -->
+            <button type="submit" [disabled]="registerForm.invalid">S'inscrire</button>
+        </form>
+    </div>
+</body>
+</html>

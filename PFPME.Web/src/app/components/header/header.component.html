@@ -1,0 +1,85 @@
+<header class="header bg-gradient-to-r from-blue-900 to-blue-800 text-white shadow-md">
+    <nav class="container mx-auto px-4 py-4 md:py-6">
+        <div class="flex justify-between items-center">
+            <!-- Brand Name -->
+            <div class="text-2xl font-bold tracking-tight">
+                <a class="navbar-brand hover:text-blue-200 transition-colors" routerLink="/">AssetChain</a>
+            </div>
+
+            <!-- Hamburger Button (Visible on Mobile) -->
+            <button class="md:hidden focus:outline-none" (click)="toggleMenu()">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                          d="M4 6h16M4 12h16M4 18h16" *ngIf="!isMenuOpen"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                          d="M6 18L18 6M6 6l12 12" *ngIf="isMenuOpen"></path>
+                </svg>
+            </button>
+
+            <!-- Main Navigation Links -->
+            <div class="nav-links md:flex md:items-center md:space-x-4 md:space-x-6"
+                 [ngClass]="{'hidden': !isMenuOpen, 'flex flex-col absolute top-16 left-0 right-0 bg-blue-900 p-4': isMenuOpen}">
+                <!-- Menu pour PME -->
+                <button routerLink="/marketplace" routerLinkActive="active-link" class="nav-link">
+                    Marketplace
+                </button>
+                @if (authService.getRole() === 'GERANT_PME' || authService.getRole() === 'MODERATEUR_PME' || authService.getRole() === 'ADMIN') {
+                <button routerLink="/pme-dashboard" routerLinkActive="active-link" class="nav-link">
+                    PME Dashboard
+                </button>
+                }
+
+                <!-- Menu pour Investisseur (INV) -->
+                @if (authService.getRole() === 'INVESTISSEUR' || authService.getRole() === 'ADMIN') {
+                <button routerLink="/investor-dashboard" routerLinkActive="active-link" class="nav-link">
+                    Investor Dashboard
+                </button>
+                <button routerLink="/portfolio" routerLinkActive="active-link" class="nav-link">
+                    Portfolio
+                </button>
+                <button routerLink="/sme-funding" routerLinkActive="active-link" class="nav-link">
+                    SME Funding
+                </button>
+                }
+
+                <!-- Menu pour Garant (GAR) -->
+                @if (authService.getRole() === 'GARANT' || authService.getRole() === 'ADMIN') {
+                <button routerLink="/garant" routerLinkActive="active-link" class="nav-link">
+                    Garant Dashboard
+                </button>
+                }
+
+                <!-- Menu pour Admin (AUT) -->
+                @if (authService.getRole() === 'AUT' || authService.getRole() === 'ADMIN') {
+                <button routerLink="/admin" routerLinkActive="active-link" class="nav-link">
+                    Admin Dashboard
+                </button>
+                }
+
+                @if (isLoggedIn) {
+                <button routerLink="/profile/{{id}}" routerLinkActive="active-link" class="nav-link">
+                    Profile
+                </button>
+                }
+
+                <!-- Bouton Login/Logout conditionnel -->
+                @if (!isLoggedIn) {
+                <button routerLink="/auth/login" class="btn btn-primary">Login</button>
+                } @else {
+                <button (click)="logout()" class="btn btn-danger">Logout</button>
+                }
+
+                <!-- Wallet connection -->
+                @if (isLoggedIn) {
+                <button (click)="address ? disconnectWallet() : connectWallet()" class="btn btn-primary">
+                    @if (address) {
+                    Connected: {{ address | shortenAddress }}
+                    } @else {
+                    Connect Wallet
+                    }
+                </button>
+                }
+            </div>
+        </div>
+    </nav>
+</header>

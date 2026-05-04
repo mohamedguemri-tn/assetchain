@@ -1,0 +1,84 @@
+/.vs
+/.vscode
+/.idea
+/.project
+/.classpath
+/.c9
+/*.launch
+/.settings
+/*.sublime-workspace
+/obj
+/BlockchainApi/bin
+/BlockchainApi/obj
+/PFPME.ApplicationCoreAM/bin
+/PFPME.ApplicationCoreAM/obj
+/PFPME.ApplicationCoreOB/bin
+/PFPME.ApplicationCoreOB/obj
+/PFPME.ApplicationCoreSP/bin
+/PFPME.ApplicationCoreSP/obj
+/PFPME.Helpers/bin
+/PFPME.Helpers/obj
+/PFPME.Infrastructure/bin
+/PFPME.Infrastructure/obj
+/PFPME.Models/bin
+/PFPME.Models/obj
+/PFPME.Nethereum/bin
+/PFPME.Nethereum/obj
+/PFPME.Persistence/bin
+/PFPME.Persistence/obj
+/PFPME.ServicesCore/bin
+/PFPME.ServicesCore/obj
+/projet_blockchain/projet_blockchain/backendnet/BlockchainApi/.vs
+/projet_blockchain/projet_blockchain/backendnet/BlockchainApi/bin
+/projet_blockchain/projet_blockchain/backendnet/BlockchainApi/obj
+/solidity/cache
+/solidity/artifacts
+/solidity/node_modules
+
+
+# Compiled output
+/PFPME-FRONT/dist
+/PFPME-FRONT/tmp
+/PFPME-FRONT/out-tsc
+/PFPME-FRONT/bazel-out
+
+# Node
+/PFPME-FRONT/node_modules
+/PFPME-FRONT/npm-debug.log
+/PFPME-FRONT/yarn-error.log
+
+# IDEs and editors
+/PFPME-FRONT/.idea/
+/PFPME-FRONT/.project
+/PFPME-FRONT/.classpath
+/PFPME-FRONT/.c9/
+/PFPME-FRONT/*.launch
+/PFPME-FRONT/.settings/
+/PFPME-FRONT/*.sublime-workspace
+
+# Visual Studio Code
+/PFPME-FRONT/.vscode/*
+!/PFPME-FRONT/.vscode/settings.json
+!/PFPME-FRONT/.vscode/tasks.json
+!/PFPME-FRONT/.vscode/launch.json
+!/PFPME-FRONT/.vscode/extensions.json
+/PFPME-FRONT/.history/*
+
+# Miscellaneous
+/PFPME-FRONT/.angular/cache
+/PFPME-FRONT/.sass-cache/
+/PFPME-FRONT/connect.lock
+/PFPME-FRONT/coverage
+/PFPME-FRONT/libpeerconnection.log
+/PFPME-FRONT/testem.log
+/PFPME-FRONT/typings
+
+# System files
+/PFPME-FRONT/.DS_Store
+/PFPME-FRONT/Thumbs.db
+
+# Uploaded files 
+PFPME.ApplicationCoreAM/wwwroot/uploads/
+PFPME.ApplicationCoreOB/wwwroot/uploads/
+SharedStorage/
+

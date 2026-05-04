@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Blockchain\**" />
+    <EmbeddedResource Remove="Blockchain\**" />
+    <None Remove="Blockchain\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PFPME.Models\PFPME.Models.csproj" />
+    <ProjectReference Include="..\PFPME.Persistence\PFPME.Persistence.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="14.0.0" />
+  </ItemGroup>
+
+</Project>

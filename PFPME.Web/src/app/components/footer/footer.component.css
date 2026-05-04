@@ -1,0 +1,6 @@
+footer {
+  background: linear-gradient(135deg, #0033cc, #0066ff); /* Match header gradient */
+  color: white;
+  padding: 40px 0;
+  text-align: center;
+}
